@@ -16,6 +16,9 @@
   <!-- Lucide Outline Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- ONNX Runtime Web (WASM) for zero-server-crash browser YOLOv8n inference on Vercel -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -315,11 +318,13 @@
         activeModelConfig: 'Active model configuration',
         exp2Label: 'Experiment 2 · 15 Epochs',
         statusLoadedSidebar: 'Loaded · Model Ready',
+        statusBrowserOnnxSidebar: 'Loaded · Browser ONNX Ready',
         statusLoadedBadge: 'Model Loaded',
         statusUnavailableSidebar: 'Unavailable · Backend Offline',
         statusUnavailableBadge: 'Unavailable',
         statusDemoSidebar: 'Demo Mode · Backend Not Connected',
         statusDemoBadge: 'Demo Mode',
+        browserOnnxEndpoint: 'In-browser ONNX WebAssembly (/best.onnx)',
 
         nav: {
           overview: 'Overview',
@@ -642,11 +647,13 @@
         activeModelConfig: 'إعداد النموذج النشط',
         exp2Label: 'التجربة 2 · 15 حقبة (Epochs)',
         statusLoadedSidebar: 'متصل · النموذج جاهز للتشغيل',
+        statusBrowserOnnxSidebar: 'متصل · النموذج جاهز داخل المتصفح (ONNX)',
         statusLoadedBadge: 'النموذج جاهز',
         statusUnavailableSidebar: 'غير متاح · الخادم غير متصل',
         statusUnavailableBadge: 'غير متاح',
         statusDemoSidebar: 'وضع العرض التجريبي · غير متصل بالخادم',
         statusDemoBadge: 'وضع العرض التجريبي',
+        browserOnnxEndpoint: 'تشغيل مباشر داخل المتصفح (ONNX WebAssembly · /best.onnx)',
 
         nav: {
           overview: 'نظرة عامة',
@@ -1073,6 +1080,8 @@
       prefs: loadPrefs(),
       modelBackend: {
         status: 'demo', // 'demo' | 'loaded' | 'unavailable'
+        mode: 'none',   // 'none' | 'server' | 'browser-onnx'
+        modelUrl: '/best.onnx',
         device: null,
         weightsPath: null,
         persistence: 'server'
@@ -1417,32 +1426,243 @@
       return { total: detections.length, person, ppe, violation, site };
     }
 
+    const ONNX_CLASS_NAMES = [
+      'helmet', 'gloves', 'vest', 'boots', 'goggles', 'Person',
+      'no_helmet', 'no_goggle', 'no_gloves', 'no_boots', 'forklift', 'no_vest'
+    ];
+    let _browserOrtSession = null;
+    let _browserOrtLoadingPromise = null;
+
+    async function ensureBrowserOnnxSession() {
+      if (_browserOrtSession) return _browserOrtSession;
+      if (_browserOrtLoadingPromise) return _browserOrtLoadingPromise;
+      if (typeof ort === 'undefined') {
+        throw new Error('ONNX Runtime Web library failed to load.');
+      }
+      ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+      ort.env.wasm.numThreads = 1;
+      const modelUrl = resolveMediaUrl(state.modelBackend.modelUrl || '/best.onnx');
+      _browserOrtLoadingPromise = ort.InferenceSession.create(modelUrl, {
+        executionProviders: ['wasm']
+      }).then(sess => {
+        _browserOrtSession = sess;
+        return sess;
+      }).catch(err => {
+        _browserOrtLoadingPromise = null;
+        throw err;
+      });
+      return _browserOrtLoadingPromise;
+    }
+
+    function nmsPerClassJS(boxes, scores, classIds, iouThreshold = 0.45, maxDet = 300) {
+      const order = Array.from({ length: scores.length }, (_, i) => i).sort((a, b) => scores[b] - scores[a]);
+      const keep = [];
+      const suppressed = new Uint8Array(scores.length);
+
+      for (let i = 0; i < order.length && keep.length < maxDet; i++) {
+        const idx = order[i];
+        if (suppressed[idx]) continue;
+        keep.push(idx);
+
+        const [ax1, ay1, ax2, ay2] = boxes[idx];
+        const areaA = Math.max(0, ax2 - ax1) * Math.max(0, ay2 - ay1);
+
+        for (let j = i + 1; j < order.length; j++) {
+          const idx2 = order[j];
+          if (suppressed[idx2] || classIds[idx] !== classIds[idx2]) continue;
+          const [bx1, by1, bx2, by2] = boxes[idx2];
+          const xx1 = Math.max(ax1, bx1);
+          const yy1 = Math.max(ay1, by1);
+          const xx2 = Math.min(ax2, bx2);
+          const yy2 = Math.min(ay2, by2);
+          const inter = Math.max(0, xx2 - xx1) * Math.max(0, yy2 - yy1);
+          const areaB = Math.max(0, bx2 - bx1) * Math.max(0, by2 - by1);
+          const iou = inter / (areaA + areaB - inter + 1e-6);
+          if (iou > iouThreshold) suppressed[idx2] = 1;
+        }
+      }
+      return keep;
+    }
+
+    async function runBrowserOnnxInference(file, confThreshold) {
+      const sess = await ensureBrowserOnnxSession();
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        const url = URL.createObjectURL(file);
+        image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+        image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to decode image.')); };
+        image.src = url;
+      });
+
+      const origW = img.naturalWidth;
+      const origH = img.naturalHeight;
+      const target = 640;
+      const scale = Math.min(target / origW, target / origH);
+      const newW = Math.round(origW * scale);
+      const newH = Math.round(origH * scale);
+      const padLeft = Math.round((target - newW) / 2 - 0.1);
+      const padTop = Math.round((target - newH) / 2 - 0.1);
+
+      const letterCanvas = document.createElement('canvas');
+      letterCanvas.width = target;
+      letterCanvas.height = target;
+      const lctx = letterCanvas.getContext('2d');
+      lctx.fillStyle = '#727272';
+      lctx.fillRect(0, 0, target, target);
+      lctx.drawImage(img, padLeft, padTop, newW, newH);
+
+      const pixels = lctx.getImageData(0, 0, target, target).data;
+      const area = target * target;
+      const floatData = new Float32Array(3 * area);
+      for (let i = 0; i < area; i++) {
+        floatData[i] = pixels[i * 4] / 255.0;
+        floatData[area + i] = pixels[i * 4 + 1] / 255.0;
+        floatData[2 * area + i] = pixels[i * 4 + 2] / 255.0;
+      }
+
+      const inputTensor = new ort.Tensor('float32', floatData, [1, 3, target, target]);
+      const t0 = performance.now();
+      const outputMap = await sess.run({ [sess.inputNames[0]]: inputTensor });
+      const elapsedMs = Math.round((performance.now() - t0) * 10) / 10;
+
+      const outData = outputMap[sess.outputNames[0]].data; // [1, 16, 8400]
+      const numAnchors = 8400;
+      const numClasses = 12;
+
+      const candBoxes = [];
+      const candScores = [];
+      const candClasses = [];
+
+      for (let a = 0; a < numAnchors; a++) {
+        let bestCls = 0;
+        let bestScore = -1;
+        for (let c = 0; c < numClasses; c++) {
+          const s = outData[(4 + c) * numAnchors + a];
+          if (s > bestScore) {
+            bestScore = s;
+            bestCls = c;
+          }
+        }
+        if (bestScore < confThreshold) continue;
+
+        const cx = outData[0 * numAnchors + a];
+        const cy = outData[1 * numAnchors + a];
+        const bw = outData[2 * numAnchors + a];
+        const bh = outData[3 * numAnchors + a];
+
+        const x1 = Math.max(0, Math.min(origW, (cx - bw / 2 - padLeft) / scale));
+        const y1 = Math.max(0, Math.min(origH, (cy - bh / 2 - padTop) / scale));
+        const x2 = Math.max(0, Math.min(origW, (cx + bw / 2 - padLeft) / scale));
+        const y2 = Math.max(0, Math.min(origH, (cy + bh / 2 - padTop) / scale));
+        if (x2 > x1 && y2 > y1) {
+          candBoxes.push([x1, y1, x2, y2]);
+          candScores.push(bestScore);
+          candClasses.push(bestCls);
+        }
+      }
+
+      const keep = nmsPerClassJS(candBoxes, candScores, candClasses, 0.45, 300);
+      const analysisId = `ana-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const detections = keep.map((k, idx) => {
+        const [bx1, by1, bx2, by2] = candBoxes[k];
+        const cid = candClasses[k];
+        const cname = ONNX_CLASS_NAMES[cid] || String(cid);
+        return {
+          id: `${analysisId}-det-${idx + 1}`,
+          classId: cid,
+          className: cname,
+          confidence: Math.round(candScores[k] * 10000) / 10000,
+          boundingBox: {
+            x: Math.round((bx1 / origW) * 1e6) / 1e6,
+            y: Math.round((by1 / origH) * 1e6) / 1e6,
+            width: Math.round(((bx2 - bx1) / origW) * 1e6) / 1e6,
+            height: Math.round(((by2 - by1) / origH) * 1e6) / 1e6
+          }
+        };
+      });
+
+      // Build clean compressed data URL for results viewer & localStorage history
+      const prevCanvas = document.createElement('canvas');
+      const maxDim = 1280;
+      let pw = origW;
+      let ph = origH;
+      if (Math.max(pw, ph) > maxDim) {
+        const ratio = maxDim / Math.max(pw, ph);
+        pw = Math.round(pw * ratio);
+        ph = Math.round(ph * ratio);
+      }
+      prevCanvas.width = pw;
+      prevCanvas.height = ph;
+      prevCanvas.getContext('2d').drawImage(img, 0, 0, pw, ph);
+      const previewUrl = prevCanvas.toDataURL('image/jpeg', 0.85);
+
+      return {
+        analysisId,
+        createdAt: new Date().toISOString(),
+        status: 'completed',
+        isDemo: false,
+        persistence: 'stateless',
+        source: { fileName: file.name, mediaType: 'image', width: origW, height: origH },
+        model: { name: 'YOLOv8n', experiment: '15-epochs', runtime: 'onnxruntime-web', device: 'wasm', inferenceTimeMs: elapsedMs },
+        settings: { confidenceThreshold: confThreshold },
+        summary: computeSummary(detections),
+        detections,
+        media: { originalUrl: previewUrl, annotatedUrl: previewUrl }
+      };
+    }
+
+    async function tryInitBrowserOnnx(modelUrl = '/best.onnx') {
+      try {
+        const probe = await fetch(resolveMediaUrl(modelUrl), { method: 'HEAD' });
+        if (!probe.ok) return false;
+        state.modelBackend.mode = 'browser-onnx';
+        state.modelBackend.modelUrl = modelUrl;
+        state.modelBackend.persistence = 'stateless';
+        await ensureBrowserOnnxSession();
+        state.modelBackend.status = 'loaded';
+        updateModelStatusUI();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     async function checkModelStatus() {
       const base = getEffectiveApiBase();
       if (!base) {
         state.modelBackend.status = 'demo';
+        state.modelBackend.mode = 'none';
         updateModelStatusUI();
         return false;
       }
       try {
         const res = await fetch(`${base}/api/model/status`);
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (res.ok && data.status === 'loaded') {
           state.modelBackend.status = 'loaded';
+          state.modelBackend.mode = 'server';
           state.modelBackend.device = data.device || null;
           state.modelBackend.weightsPath = data.weightsPath || null;
           state.modelBackend.persistence = data.persistence || 'server';
           updateModelStatusUI();
           return true;
         }
-        state.modelBackend.status = 'unavailable';
-        updateModelStatusUI();
-        return false;
-      } catch {
-        state.modelBackend.status = state.prefs.apiBaseUrl ? 'unavailable' : 'demo';
-        updateModelStatusUI();
-        return false;
+        if (res.ok && data.status === 'client-onnx') {
+          const ok = await tryInitBrowserOnnx(data.modelUrl || '/best.onnx');
+          if (ok) return true;
+        }
+      } catch {}
+
+      // Fallback for static hosting (e.g. Vercel static CDN without Python backend)
+      if (await tryInitBrowserOnnx('/best.onnx')) {
+        return true;
       }
+
+      state.modelBackend.status = state.prefs.apiBaseUrl ? 'unavailable' : 'demo';
+      state.modelBackend.mode = 'none';
+      updateModelStatusUI();
+      return false;
     }
 
     function loadLocalHistory() {
@@ -1457,6 +1677,10 @@
 
     function saveLocalHistory(records) {
       let list = records.slice(0, 8);
+      if (list.length === 0) {
+        try { localStorage.setItem('siteguard_local_history', '[]'); } catch {}
+        return;
+      }
       while (list.length > 0) {
         try {
           localStorage.setItem('siteguard_local_history', JSON.stringify(list));
@@ -1499,7 +1723,9 @@
       if (state.modelBackend.status === 'loaded') {
         dot.className = 'w-2 h-2 rounded-full bg-success mt-1 shrink-0';
         text.className = 'text-[#B5DFCD] leading-snug';
-        text.textContent = textMap.statusLoadedSidebar;
+        text.textContent = state.modelBackend.mode === 'browser-onnx'
+          ? textMap.statusBrowserOnnxSidebar
+          : textMap.statusLoadedSidebar;
         topBadge.className = 'inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-md border border-success/30 bg-success-tint text-success';
         topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-success"></span><span>${textMap.statusLoadedBadge}</span>`;
       } else if (state.modelBackend.status === 'unavailable') {
@@ -1961,9 +2187,11 @@
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-hairline">
               <div class="text-[12px] text-muted">
-                ${base
-                  ? `${a.endpointLabel} <span class="font-mono text-ink" dir="ltr">${escapeHtml(base)}/api/detections/image</span>`
-                  : a.noEndpointNote}
+                ${state.modelBackend.mode === 'browser-onnx'
+                  ? `${a.endpointLabel} <span class="font-medium text-ink">${t().browserOnnxEndpoint}</span>`
+                  : base
+                    ? `${a.endpointLabel} <span class="font-mono text-ink" dir="ltr">${escapeHtml(base)}/api/detections/image</span>`
+                    : a.noEndpointNote}
               </div>
               <button type="button" id="run-detection-btn" ${canRun ? '' : 'disabled'} class="h-10 px-5 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shrink-0">
                 <i data-lucide="scan-search" class="w-4 h-4"></i>
@@ -3262,6 +3490,53 @@
     async function submitImageInference() {
       if (!state.upload.file) return;
       const baseUrl = getEffectiveApiBase();
+
+      if (state.modelBackend.mode === 'browser-onnx' || (state.modelBackend.mode !== 'server' && !state.prefs.apiBaseUrl)) {
+        const ready = state.modelBackend.mode === 'browser-onnx' ? true : await tryInitBrowserOnnx('/best.onnx');
+        if (ready) {
+          try {
+            state.upload.phase = 'running';
+            state.upload.phaseError = null;
+            renderCurrentScreen();
+
+            const data = await runBrowserOnnxInference(state.upload.file, state.upload.threshold);
+            state.modelBackend.status = 'loaded';
+            state.modelBackend.mode = 'browser-onnx';
+            state.modelBackend.persistence = 'stateless';
+            updateModelStatusUI();
+
+            const existing = loadLocalHistory().filter(r => r.analysisId !== data.analysisId);
+            existing.unshift(data);
+            saveLocalHistory(existing);
+
+            state.currentAnalysis = data;
+            state.viewer = {
+              viewMode: 'annotated',
+              zoom: 1,
+              showBoxes: state.upload.showBoxes,
+              showLabels: state.upload.showLabels,
+              showConfidence: state.upload.showConfidence,
+              displayThreshold: state.upload.threshold,
+              groupFilter: 'all',
+              classFilter: null,
+              selectedDetectionId: null,
+              sortBy: 'confidence',
+              sortDir: 'desc'
+            };
+            state.upload.phase = 'idle';
+
+            await fetchAnalysesHistory();
+            renderSidebarNav();
+            navigate('results');
+            return;
+          } catch (onnxErr) {
+            state.upload.phase = 'error';
+            state.upload.phaseError = onnxErr.message || 'Browser ONNX inference failed.';
+            renderCurrentScreen();
+            return;
+          }
+        }
+      }
 
       if (!baseUrl) {
         state.upload.phase = 'unavailable';
