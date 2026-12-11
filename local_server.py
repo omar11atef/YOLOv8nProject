@@ -344,4 +344,4 @@ def delete_analysis(analysis_id: str) -> JSONResponse:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=False)
+    uvicorn.run("local_server:app", host="127.0.0.1", port=8000, reload=False)
