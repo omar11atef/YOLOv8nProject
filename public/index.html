@@ -1,0 +1,3707 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteGuard — Construction Safety Vision</title>
+
+  <!-- Google Fonts: Manrope, Inter, JetBrains Mono + Cairo for Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Outline Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#172B3A',
+            canvas: '#F5F7F8',
+            surface: '#FFFFFF',
+            ink: '#253746',
+            muted: '#687783',
+            hairline: '#E1E7EA',
+            success: {
+              DEFAULT: '#398365',
+              tint: '#EDF5F1'
+            },
+            warning: {
+              DEFAULT: '#D97732',
+              tint: '#FDF3EC'
+            },
+            danger: {
+              DEFAULT: '#CB5858',
+              tint: '#FBEFEF'
+            },
+            info: {
+              DEFAULT: '#277DA1',
+              tint: '#EDF5F9'
+            },
+            viewport: '#121F2A'
+          },
+          fontFamily: {
+            display: ['Manrope', 'Cairo', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'Cairo', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-primary-navy: #172B3A;
+      --color-bg-canvas: #F5F7F8;
+      --color-bg-surface: #FFFFFF;
+      --color-text-primary: #253746;
+      --color-text-secondary: #687783;
+      --color-border: #E1E7EA;
+      --color-success: #398365;
+      --color-success-tint: #EDF5F1;
+      --color-warning: #D97732;
+      --color-warning-tint: #FDF3EC;
+      --color-danger: #CB5858;
+      --color-danger-tint: #FBEFEF;
+      --color-info: #277DA1;
+      --color-info-tint: #EDF5F9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-bg-canvas);
+      color: var(--color-text-primary);
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Manrope', 'Cairo', 'Inter', sans-serif;
+    }
+
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3,
+    html[dir="rtl"] .font-display {
+      font-family: 'Cairo', 'Manrope', sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid #277DA1;
+      outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F7F8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5DC;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9EB0BC;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #E1E7EA;
+      border-radius: 3px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #172B3A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px #172B3A;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #172B3A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px #172B3A;
+      cursor: pointer;
+    }
+
+    .tooltip-trigger {
+      position: relative;
+    }
+    .tooltip-content {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 230px;
+      background: #172B3A;
+      color: #FFFFFF;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 6px;
+      z-index: 60;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .tooltip-trigger:hover .tooltip-content,
+    .tooltip-trigger:focus .tooltip-content,
+    .tooltip-trigger:focus-within .tooltip-content {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    body.density-compact .data-table td,
+    body.density-compact .data-table th {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink">
+  <div id="app" class="flex h-screen w-full overflow-hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-navy/50 z-40 hidden xl:hidden" aria-hidden="true"></div>
+
+    <!-- Persistent Sidebar -->
+    <aside id="sidebar" class="fixed xl:static inset-y-0 start-0 z-50 w-[248px] shrink-0 bg-navy text-white flex flex-col justify-between transform -translate-x-full xl:translate-x-0 transition-transform duration-200 border-e border-[#243B4D]" aria-label="Main navigation">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-[#243B4D]">
+          <button type="button" data-nav="overview" class="flex items-center gap-3 text-start focus-visible:outline-white rounded">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+              <path d="M14 2.5L4.5 6.5V13.2C4.5 19.3 8.5 24.4 14 26C19.5 24.4 23.5 19.3 23.5 13.2V6.5L14 2.5Z" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round"/>
+              <circle cx="14" cy="13.5" r="3.2" stroke="#398365" stroke-width="1.75"/>
+              <path d="M14 8.2V9.8M14 17.2V18.8M8.7 13.5H10.3M17.7 13.5H19.3" stroke="#7CC0DC" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div id="brand-title" class="font-display font-bold text-[16px] leading-tight text-white">SiteGuard</div>
+              <div id="brand-subtitle" class="text-[11px] text-[#9FB3C2] leading-tight mt-0.5">Construction Safety Vision</div>
+            </div>
+          </button>
+          <button id="close-sidebar-btn" type="button" class="xl:hidden p-1.5 text-[#9FB3C2] hover:text-white rounded" aria-label="Close navigation menu">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav id="sidebar-nav" class="p-3 space-y-1" aria-label="Primary sections">
+          <!-- Rendered dynamically for full EN/AR translation -->
+        </nav>
+      </div>
+
+      <!-- Model Status Footer -->
+      <div class="p-4 border-t border-[#243B4D] bg-[#132431]">
+        <div id="sidebar-footer-label" class="text-[12px] text-[#8FA4B5] mb-1">Active model configuration</div>
+        <div class="font-display font-semibold text-[14px] text-white">YOLOv8n</div>
+        <div id="sidebar-footer-exp" class="text-[12px] text-[#B8C7D3] mt-0.5">Experiment 2 · 15 Epochs</div>
+        <div id="sidebar-model-status" class="mt-3 pt-2.5 border-t border-[#243B4D] flex items-start gap-2 text-[12px]">
+          <span id="sidebar-status-dot" class="w-2 h-2 rounded-full bg-warning mt-1 shrink-0" aria-hidden="true"></span>
+          <span id="sidebar-status-text" class="text-[#E0C8B5] leading-snug">Checking model status...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Shell (Top Bar + Scrollable Content Canvas) -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <!-- Top Bar (64px) -->
+      <header class="h-16 shrink-0 bg-surface border-b border-hairline px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" type="button" class="xl:hidden p-2 -ms-2 text-ink hover:bg-canvas rounded-lg" aria-label="Open navigation menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <div id="topbar-breadcrumb" class="text-[15px] font-display font-semibold text-navy truncate">Safety Overview</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Language Toggle Button (EN <-> AR) -->
+          <button id="lang-toggle-btn" type="button" class="h-9 px-3 rounded-lg border border-hairline bg-surface hover:bg-canvas text-navy text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors" aria-label="Switch language">
+            <i data-lucide="languages" class="w-4 h-4 text-info"></i>
+            <span id="lang-toggle-label">العربية</span>
+          </button>
+
+          <span id="topbar-prototype-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-md border border-hairline bg-canvas text-muted">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-info"></i>
+            <span id="topbar-prototype-text">Academic Prototype</span>
+          </span>
+          <div id="topbar-status-badge" class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-md border border-warning/30 bg-warning-tint text-warning">
+            <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+            <span>Demo Mode</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content Area -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" tabindex="-1">
+        <!-- Dynamic Screen Container -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Detection Details Drawer -->
+  <div id="details-drawer-backdrop" class="fixed inset-0 bg-navy/35 z-50 hidden" aria-hidden="true"></div>
+  <aside id="details-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="fixed z-50 bg-surface border-hairline shadow-xl transition-transform duration-200
+    inset-x-0 bottom-0 max-h-[85vh] rounded-t-xl border-t translate-y-full
+    md:inset-y-0 md:end-0 md:start-auto md:w-[400px] md:max-h-none md:rounded-none md:border-t-0 md:border-s md:translate-y-0 md:translate-x-full flex flex-col">
+    <div class="h-14 px-5 border-b border-hairline flex items-center justify-between shrink-0">
+      <h2 id="drawer-title" class="font-display font-semibold text-[16px] text-navy">Detection Details</h2>
+      <button id="close-drawer-btn" type="button" class="p-1.5 text-muted hover:text-ink hover:bg-canvas rounded-lg" aria-label="Close detection details">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Populated dynamically -->
+    </div>
+    <div class="p-4 border-t border-hairline bg-canvas flex justify-end shrink-0">
+      <button id="drawer-footer-close" type="button" class="h-10 px-4 rounded-lg border border-hairline bg-surface text-ink text-[14px] font-medium hover:bg-canvas">
+        Close
+      </button>
+    </div>
+  </aside>
+
+  <!-- Inline Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 end-5 z-[70] flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (EN / AR — COMPLETE UI TRANSLATIONS)
+    // =========================================================================
+    const I18N = {
+      en: {
+        pageTitle: 'SiteGuard — Construction Safety Vision',
+        brandSubtitle: 'Construction Safety Vision',
+        langButtonLabel: 'العربية',
+        langButtonAria: 'التبديل إلى اللغة العربية',
+        academicPrototype: 'Academic Prototype',
+        activeModelConfig: 'Active model configuration',
+        exp2Label: 'Experiment 2 · 15 Epochs',
+        statusLoadedSidebar: 'Loaded · Model Ready',
+        statusLoadedBadge: 'Model Loaded',
+        statusUnavailableSidebar: 'Unavailable · Backend Offline',
+        statusUnavailableBadge: 'Unavailable',
+        statusDemoSidebar: 'Demo Mode · Backend Not Connected',
+        statusDemoBadge: 'Demo Mode',
+
+        nav: {
+          overview: 'Overview',
+          monitoringGroup: 'Monitoring',
+          analyze: 'Analyze Media',
+          live: 'Live Camera',
+          integrationBadge: 'Integration',
+          recordsGroup: 'Records & Evaluation',
+          history: 'Detection History',
+          soonBadge: 'Soon',
+          performance: 'Model Performance',
+          systemGroup: 'System',
+          settings: 'Settings'
+        },
+
+        routeTitles: {
+          overview: 'Safety Overview',
+          analyze: 'Analyze Media',
+          results: 'Detection Results',
+          live: 'Live Camera Monitoring',
+          history: 'Detection History',
+          performance: 'Model Performance',
+          settings: 'Settings'
+        },
+
+        groups: {
+          ppe: 'PPE Equipment',
+          ppeShort: 'PPE Detected',
+          violation: 'Safety Violation Classes',
+          violationShort: 'Violation Class',
+          site: 'Site Objects',
+          siteShort: 'Site Object'
+        },
+
+        classes: {
+          helmet: { label: 'Helmet', desc: 'Helmet detected / worn' },
+          gloves: { label: 'Gloves', desc: 'Gloves detected / worn' },
+          vest: { label: 'Safety Vest', desc: 'Safety vest detected / worn' },
+          boots: { label: 'Safety Boots', desc: 'Safety boots detected / worn' },
+          goggles: { label: 'Safety Goggles', desc: 'Safety goggles detected / worn' },
+          Person: { label: 'Person / Worker', desc: 'Person / worker' },
+          no_helmet: { label: 'No Helmet', desc: 'No helmet' },
+          no_goggle: { label: 'No Safety Goggles', desc: 'No safety goggles' },
+          no_gloves: { label: 'No Gloves', desc: 'No gloves' },
+          no_boots: { label: 'No Safety Boots', desc: 'No safety boots' },
+          forklift: { label: 'Forklift', desc: 'Forklift' },
+          no_vest: { label: 'No Safety Vest', desc: 'No safety vest' }
+        },
+
+        overview: {
+          title: 'Safety Overview',
+          subtitle: 'Construction Site Monitoring · YOLOv8n PPE Detection Prototype',
+          analyzeBtn: 'Analyze Media',
+          detectionModel: 'Detection model',
+          experiment: 'Experiment',
+          detectionClasses: 'Detection classes',
+          classesCount: '12 classes',
+          validationSet: 'Validation set',
+          validationSetVal: '200 images · 2,961 instances',
+          startHeading: 'Start Safety Analysis',
+          primaryWorkflow: 'Primary workflow',
+          startDesc: 'Upload a construction-site image to inspect PPE Equipment, Safety Violation Classes, and Site Objects with bounding boxes and confidence scores.',
+          openDemo: 'Open Demo Preview',
+          liveCamera: 'Live Camera',
+          integrationRequired: 'Integration Required',
+          liveCameraDesc: 'Analyze a live camera stream. Real-time frame inference requires a connected stream inference service that is not yet integrated in this prototype.',
+          viewIntegration: 'View integration status',
+          valMetricsHeading: 'Validation Metrics',
+          valMetricsSub: 'Validation Results · Experiment 2 · 15 Epochs · 200 validation images (not live operational accuracy)',
+          viewFullPerf: 'View full performance',
+          exp1Delta: 'vs Exp 1',
+          knownLimitationTitle: 'Known Model Limitation',
+          knownLimitationBody: 'has low validation performance (mAP50: 20.9%, Recall: 5.93%, 82 validation instances). Review this class carefully; this is an academic prototype and must not be used as the sole basis for safety decisions.',
+          recentAnalyses: 'Recent Analyses',
+          backendConnectedCount: 'Stored on connected backend',
+          backendNotConnected: 'Backend persistence not connected',
+          noAnalysesYet: 'No analyses yet',
+          noAnalysesDesc: 'Upload an image to run your first PPE detection.',
+          viewAllHistory: 'View all history',
+          objectsCount: 'detections',
+          openResult: 'Inspect'
+        },
+
+        metrics: {
+          precision: 'Precision',
+          recall: 'Recall',
+          mAP50: 'mAP50',
+          mAP50_95: 'mAP50-95',
+          precisionDef: 'Proportion of predicted detections that are correct.',
+          recallDef: 'Proportion of relevant ground-truth objects detected.',
+          mAP50Def: 'Mean Average Precision at IoU threshold 0.50.',
+          mAP50_95Def: 'Mean Average Precision averaged over IoU thresholds 0.50 to 0.95.'
+        },
+
+        analyze: {
+          title: 'Analyze Media',
+          subtitle: 'Upload an image for real PPE detection with the loaded YOLOv8n model.',
+          dropTitle: 'Upload Image for Inspection',
+          dropDesc: 'Drag and drop your image here, or browse files from your device.',
+          supportedTypes: 'Supported images: .jpg, .jpeg, .png, .webp',
+          videoNote: 'Video analysis (.mp4): Coming Soon — backend currently supports image inference only',
+          selectedFile: 'Selected file',
+          readyNote: 'Ready for model inference.',
+          replace: 'Replace',
+          remove: 'Remove',
+          noFileSelected: 'No file selected yet. Choose a .jpg, .jpeg, .png, or .webp image above.',
+          detectionOptions: 'Detection options',
+          confThreshold: 'Confidence Threshold',
+          defaultVal: 'Default: 0.25',
+          showBoxes: 'Show Boxes',
+          showLabels: 'Show Labels',
+          showConf: 'Show Confidence',
+          endpointLabel: 'Inference endpoint:',
+          noEndpointNote: 'No backend inference API configured. Configure an endpoint in Settings or run app.py.',
+          runBtn: 'Run Detection',
+          processing: 'Running YOLOv8n inference on the uploaded image...',
+          step1: '1. Uploading',
+          step2: '2. Running inference',
+          step3: '3. Rendering results',
+          unavailableTitle: 'The inference backend is currently unavailable',
+          unavailableDesc: 'Start the Python backend (python app.py) or configure a valid API endpoint in Settings. SiteGuard does not generate simulated bounding boxes on user-uploaded media.',
+          configSettingsBtn: 'Configure API in Settings',
+          inspectDemoBtn: 'Inspect Labeled Demo Preview',
+          retry: 'Retry',
+          unsupportedFile: 'Unsupported file type. Select a .jpg, .jpeg, .png, or .webp image.',
+          demoHeading: 'Interactive Demo Preview (Sample Media)',
+          demoSub: 'Isolated sample scenes for evaluating the Detection Results viewer without uploading an image.',
+          demoBadge: 'Demo Preview · Sample Data (Not Live Model Inference)',
+          inspectDemo: 'Inspect Demo Results',
+          sceneATitle: 'Sample Scene A — Structural Framing Deck',
+          sceneADesc: 'Two workers on a steel framing deck; demonstrates PPE Equipment, Site Objects, and Safety Violation Classes.',
+          sceneBTitle: 'Sample Scene B — Material Staging & Forklift Zone',
+          sceneBDesc: 'Material staging bay with a forklift and a ground spotter; demonstrates forklift, PPE, and violation classes.'
+        },
+
+        results: {
+          noActiveTitle: 'No active analysis',
+          noActiveDesc: 'Upload an image or open a labeled Demo Preview to inspect detections.',
+          title: 'Detection Results',
+          demoBadge: 'Demo Preview · Sample Data',
+          completedBadge: 'Model Inference Completed',
+          sourceLabel: 'Source:',
+          thresholdLabel: 'Inference threshold:',
+          timeLabel: 'Inference time:',
+          modelLabel: 'Model:',
+          modelVal: 'YOLOv8n (15 Epochs)',
+          analyzeAnother: 'Analyze Another Image',
+          annotated: 'Annotated',
+          original: 'Original',
+          fit: 'Fit',
+          exportPng: 'Export PNG',
+          legendPPE: 'PPE Equipment',
+          legendViolation: 'Safety Violation Class',
+          legendSite: 'Site Object',
+          clickHint: 'Click any bounding box to inspect details',
+          summaryTitle: 'Detection Summary',
+          visibleCount: 'visible',
+          ppeLabel: 'PPE Equipment',
+          violationLabel: 'Violation Classes',
+          personLabel: 'Person',
+          siteLabel: 'Site Objects',
+          summaryNote: 'Counts reflect independent object detections, not verified worker-level compliance.',
+          displayControls: 'Display Controls',
+          resetFilters: 'Reset filters',
+          boxes: 'Boxes',
+          labels: 'Labels',
+          confidence: 'Confidence',
+          displayConfFilter: 'Display confidence filter',
+          displayConfNote: 'Filters returned detections visually; does not re-run model inference.',
+          filterAll: 'All',
+          filterPPE: 'PPE',
+          filterViolations: 'Violations',
+          filterSite: 'Site Objects',
+          noDetectionsTitle: 'No detections found',
+          noDetectionsDesc: 'The model did not return detections above the selected confidence threshold or active filters. Absence of detections does not establish absence of hazards.',
+          resetDisplayFilters: 'Reset display filters',
+          detectedObjectsTitle: 'Detected Objects',
+          sortBy: 'Sort by:',
+          sortConf: 'Confidence',
+          sortClass: 'Class',
+          colPreview: 'Preview',
+          colClass: 'Class',
+          colConf: 'Confidence',
+          colGroup: 'Group',
+          colBBox: 'Normalized BBox (x, y, w, h)',
+          colAction: 'Action',
+          viewDetails: 'View details',
+          snapshotExported: 'Snapshot exported as PNG.'
+        },
+
+        drawer: {
+          title: 'Detection Details',
+          close: 'Close',
+          confidence: 'Confidence',
+          classId: 'Class ID',
+          source: 'Source',
+          bbox: 'Bounding Box',
+          modelClassification: 'Model classification',
+          classificationDescPre: 'The model detected an object classified as',
+          classificationDescPost: 'Review this detection before taking action.',
+          independentNote: 'Note: Independent detections do not verify person-to-PPE attribution or identify a specific worker.'
+        },
+
+        performance: {
+          title: 'Model Performance',
+          subtitle: 'YOLOv8n · Construction-PPE · Validation Results',
+          datasetLine: '800 training images · 200 validation images · 2,961 validation instances · 12 classes',
+          exp2Sub: 'Experiment 2 · 15 Epochs',
+          expCompTitle: 'Experiment Comparison',
+          expCompSub: 'Experiment 1 (10 Epochs) vs Experiment 2 (15 Epochs · fresh yolov8n.pt weights)',
+          e1Label: '10 Epochs',
+          e2Label: '15 Epochs',
+          expSummary: 'Experiment 2 achieved a modest improvement across all four reported validation metrics compared with Experiment 1.',
+          compTableTitle: 'Validation comparison table',
+          colMetric: 'Metric',
+          colDelta: 'Delta',
+          ppUnit: 'pp',
+          classPerfTitle: 'Class-wise Performance (Experiment 2)',
+          classPerfSub: 'Select a single metric to compare reported classes without mixing metric types.',
+          reportedByClass: 'Reported',
+          byClassSuffix: 'by class',
+          weakBadge: 'Weak Performance',
+          allReportedTitle: 'All reported class metrics',
+          colClass: 'Class',
+          colValue: 'Value',
+          weakClassTitle: 'Weak class:',
+          weakClassDesc: 'The eye and goggle region is relatively small compared with larger objects, and the class has limited examples. The current model therefore shows weak detection performance for this class.',
+          valInstances: 'Validation instances',
+          futureDirectionsTitle: 'Potential future research directions (not yet implemented)',
+          futureDirections: [
+            'Increase the number and diversity of examples for the weak class.',
+            'Review annotation quality and class distribution.',
+            'Evaluate longer training schedules.',
+            'Experiment with a larger model such as YOLOv8s or YOLOv8m.'
+          ],
+          trainConfigTitle: 'Training Configuration',
+          configLabels: [
+            ['Initial weights', 'yolov8n.pt'],
+            ['Training approach', 'Transfer Learning / Fine-tuning'],
+            ['Dataset', 'Construction-PPE (800 train / 200 val)'],
+            ['Image size', '640 × 640'],
+            ['Batch size', '8'],
+            ['Experiment 1 epochs', '10'],
+            ['Experiment 2 epochs', '15 (fresh yolov8n.pt weights)'],
+            ['Initial learning rate', '0.01'],
+            ['Optimizer', 'auto'],
+            ['Mosaic', '1.0'],
+            ['AMP', 'true'],
+            ['Runtime & Device', 'Google Colab · CUDA:0 / NVIDIA Tesla T4']
+          ]
+        },
+
+        history: {
+          title: 'Detection History',
+          subtitle: 'Stored analysis records and inference sessions from the connected YOLOv8n backend.',
+          connectedBadge: 'Connected to Backend',
+          requiredBadge: 'Backend Persistence Required',
+          refreshBtn: 'Refresh',
+          emptyConnectedTitle: 'No saved analyses yet',
+          emptyConnectedDesc: 'Upload an image in Analyze Media to run inference with YOLOv8n. Completed analyses will appear here automatically.',
+          disconnectedTitle: 'Detection History is not yet connected',
+          disconnectedDesc: 'Connect to the FastAPI backend (python app.py) to run live inference and view stored analysis sessions. SiteGuard does not display fabricated historical records.',
+          goAnalyze: 'Go to Analyze Media',
+          colFile: 'Image File',
+          colDate: 'Timestamp',
+          colThreshold: 'Threshold',
+          colSummary: 'Summary',
+          colTime: 'Inference Time',
+          colActions: 'Actions',
+          openBtn: 'Open Results',
+          deleteBtn: 'Delete',
+          deletedToast: 'Analysis record deleted.'
+        },
+
+        live: {
+          title: 'Live Camera Monitoring',
+          subtitle: 'Real-time camera stream inference for construction sites.',
+          badge: 'Integration Required',
+          heading: 'Live stream inference service not integrated',
+          desc: 'Live camera monitoring is not implemented in the current prototype. Connecting a browser camera feed alone is not model inference; a dedicated streaming inference service is required before live status can be reported.',
+          btn: 'Analyze Static Image Instead'
+        },
+
+        settings: {
+          title: 'Settings',
+          subtitle: 'Manage detection display preferences and backend API integration.',
+          detPrefsTitle: 'Detection Preferences',
+          defaultConfLabel: 'Default confidence threshold',
+          prefBoxes: 'Show bounding boxes by default',
+          prefLabels: 'Show class labels by default',
+          prefConf: 'Show confidence scores by default',
+          dispPrefsTitle: 'Display Preferences',
+          tableDensityTitle: 'Table row density',
+          tableDensityDesc: 'Adjust vertical padding in detection and metrics tables.',
+          comfortable: 'Comfortable',
+          compact: 'Compact',
+          backendTitle: 'Backend Inference Integration',
+          backendDesc: 'Leave empty to use the same origin automatically when served from app.py, or provide a custom FastAPI URL implementing GET /api/model/status and POST /api/detections/image.',
+          testBtn: 'Test Connection',
+          clearBtn: 'Use Same Origin',
+          modelInfoTitle: 'Model Information (Read-only)',
+          model: 'Model',
+          experiment: 'Experiment',
+          classes: 'Classes',
+          dataset: 'Dataset',
+          weightsNote: 'Active weights: experiment_2_weights/best.pt (Experiment 2 · 15 Epochs).',
+          toastConnected: 'Backend connected: YOLOv8n model loaded and ready.',
+          toastUnreachable: 'Could not reach GET /api/model/status. Model marked Unavailable.',
+          toastCleared: 'Reset to auto-detect same-origin backend.',
+          toastInvalidUrl: 'Enter a valid backend API URL or use Same Origin.'
+        }
+      },
+
+      ar: {
+        pageTitle: 'SiteGuard — رؤية السلامة في مواقع البناء',
+        brandSubtitle: 'رؤية السلامة في مواقع البناء',
+        langButtonLabel: 'English',
+        langButtonAria: 'Switch to English',
+        academicPrototype: 'نموذج أكاديمي تجريبي',
+        activeModelConfig: 'إعداد النموذج النشط',
+        exp2Label: 'التجربة 2 · 15 حقبة (Epochs)',
+        statusLoadedSidebar: 'متصل · النموذج جاهز للتشغيل',
+        statusLoadedBadge: 'النموذج جاهز',
+        statusUnavailableSidebar: 'غير متاح · الخادم غير متصل',
+        statusUnavailableBadge: 'غير متاح',
+        statusDemoSidebar: 'وضع العرض التجريبي · غير متصل بالخادم',
+        statusDemoBadge: 'وضع العرض التجريبي',
+
+        nav: {
+          overview: 'نظرة عامة',
+          monitoringGroup: 'المراقبة والفحص',
+          analyze: 'تحليل الوسائط',
+          live: 'الكاميرا المباشرة',
+          integrationBadge: 'يتطلب تكامل',
+          recordsGroup: 'السجلات والتقييم',
+          history: 'سجل التحليلات',
+          soonBadge: 'متاح عند الاتصال',
+          performance: 'أداء النموذج',
+          systemGroup: 'النظام',
+          settings: 'الإعدادات'
+        },
+
+        routeTitles: {
+          overview: 'نظرة عامة على السلامة',
+          analyze: 'تحليل الوسائط',
+          results: 'نتائج الاكتشاف',
+          live: 'مراقبة الكاميرا المباشرة',
+          history: 'سجل التحليلات',
+          performance: 'أداء النموذج',
+          settings: 'الإعدادات'
+        },
+
+        groups: {
+          ppe: 'معدات الوقاية الشخصية (PPE)',
+          ppeShort: 'معدات وقاية',
+          violation: 'فئات مخالفات السلامة',
+          violationShort: 'مخالفة سلامة',
+          site: 'عناصر الموقع',
+          siteShort: 'عنصر موقع'
+        },
+
+        classes: {
+          helmet: { label: 'خوذة سلامة', desc: 'تم رصد ارتداء الخوذة الواقية' },
+          gloves: { label: 'قفازات واقية', desc: 'تم رصد ارتداء القفازات' },
+          vest: { label: 'سترة سلامة', desc: 'تم رصد ارتداء السترة العاكسة' },
+          boots: { label: 'حذاء سلامة', desc: 'تم رصد ارتداء حذاء السلامة' },
+          goggles: { label: 'نظارات واقية', desc: 'تم رصد ارتداء نظارات الوقاية' },
+          Person: { label: 'شخص / عامل', desc: 'شخص أو عامل في الموقع' },
+          no_helmet: { label: 'بدون خوذة', desc: 'مخالفة: عدم ارتداء خوذة السلامة' },
+          no_goggle: { label: 'بدون نظارات واقية', desc: 'مخالفة: عدم ارتداء نظارات الوقاية' },
+          no_gloves: { label: 'بدون قفازات', desc: 'مخالفة: عدم ارتداء القفازات' },
+          no_boots: { label: 'بدون حذاء سلامة', desc: 'مخالفة: عدم ارتداء حذاء السلامة' },
+          forklift: { label: 'رافعة شوكية', desc: 'رافعة شوكية في الموقع' },
+          no_vest: { label: 'بدون سترة سلامة', desc: 'مخالفة: عدم ارتداء سترة السلامة' }
+        },
+
+        overview: {
+          title: 'نظرة عامة على السلامة',
+          subtitle: 'مراقبة مواقع البناء · واجهة نموذج YOLOv8n لاكتشاف معدات الوقاية الشخصية',
+          analyzeBtn: 'تحليل صورة',
+          detectionModel: 'نموذج الاكتشاف',
+          experiment: 'التجربة المعتمدة',
+          detectionClasses: 'فئات الاكتشاف',
+          classesCount: '12 فئة',
+          validationSet: 'بيانات التحقق',
+          validationSetVal: '200 صورة · 2,961 عنصرًا',
+          startHeading: 'بدء تحليل السلامة',
+          primaryWorkflow: 'سير العمل الأساسي',
+          startDesc: 'ارفع صورة من موقع البناء لفحص معدات الوقاية الشخصية، وفئات المخالفات، وعناصر الموقع مع رسم صناديق الاكتشاف ونسب الثقة مباشرة من النموذج.',
+          openDemo: 'فتح معاينة تجريبية',
+          liveCamera: 'الكاميرا المباشرة',
+          integrationRequired: 'يتطلب تكامل',
+          liveCameraDesc: 'تحليل بث كاميرا مباشر. يتطلب الاستدلال اللحظي للإطارات خدمة بث مخصصة غير مدمجة في هذا النموذج الأولي.',
+          viewIntegration: 'عرض حالة التكامل',
+          valMetricsHeading: 'مقاييس التحقق للنموذج',
+          valMetricsSub: 'نتائج التحقق · التجربة 2 · 15 حقبة · 200 صورة تحقق (وليست دقة تشغيلية لحظية)',
+          viewFullPerf: 'عرض تفاصيل الأداء الكاملة',
+          exp1Delta: 'مقارنة بالتجربة 1',
+          knownLimitationTitle: 'محدودية معروفة في النموذج',
+          knownLimitationBody: 'تُظهر أداءً ضعيفًا في بيانات التحقق (mAP50: 20.9%، Recall: 5.93%، ضمن 82 عينة تحقق). يُرجى مراجعة هذه الفئة بعناية؛ فهذا نموذج بحثي تجريبي ولا يُعتمد عليه منفردًا لاتخاذ قرارات السلامة.',
+          recentAnalyses: 'التحليلات الأخيرة',
+          backendConnectedCount: 'محفوظة على خادم النموذج المتصل',
+          backendNotConnected: 'قاعدة بيانات الخادم غير متصلة',
+          noAnalysesYet: 'لا توجد تحليلات بعد',
+          noAnalysesDesc: 'ارفع صورة لتشغيل أول عملية اكتشاف لمعدات الوقاية عبر النموذج.',
+          viewAllHistory: 'عرض السجل الكامل',
+          objectsCount: 'عناصر مكتشفة',
+          openResult: 'عرض النتائج'
+        },
+
+        metrics: {
+          precision: 'الدقة (Precision)',
+          recall: 'الاستدعاء (Recall)',
+          mAP50: 'متوسط الدقة mAP50',
+          mAP50_95: 'متوسط الدقة mAP50-95',
+          precisionDef: 'نسبة الاكتشافات الصحيحة من إجمالي ما تنبأ به النموذج.',
+          recallDef: 'نسبة الأجسام الحقيقية التي نجح النموذج في اكتشافها.',
+          mAP50Def: 'متوسط الدقة عند عتبة تداخل IoU تساوي 0.50.',
+          mAP50_95Def: 'متوسط الدقة عبر عتبات تداخل IoU من 0.50 إلى 0.95.'
+        },
+
+        analyze: {
+          title: 'تحليل الوسائط',
+          subtitle: 'ارفع صورة لتشغيل الاكتشاف الفعلي باستخدام أوزان YOLOv8n المحمّلة.',
+          dropTitle: 'رفع صورة للفحص',
+          dropDesc: 'اسحب الصورة وأفلتها هنا، أو اضغط لاختيار ملف من جهازك.',
+          supportedTypes: 'الصيغ المدعومة: .jpg, .jpeg, .png, .webp',
+          videoNote: 'تحليل الفيديو (.mp4): قريبًا — الواجهة الخلفية تدعم حاليًا تحليل الصور فقط',
+          selectedFile: 'الملف المختار',
+          readyNote: 'جاهز للإرسال إلى النموذج.',
+          replace: 'استبدال',
+          remove: 'إزالة',
+          noFileSelected: 'لم يتم اختيار ملف بعد. اختر صورة بصيغة .jpg أو .jpeg أو .png أو .webp بالأعلى.',
+          detectionOptions: 'خيارات الاكتشاف',
+          confThreshold: 'عتبة الثقة (Confidence Threshold)',
+          defaultVal: 'الافتراضي: 0.25',
+          showBoxes: 'إظهار الصناديق',
+          showLabels: 'إظهار التسميات',
+          showConf: 'إظهار نسبة الثقة',
+          endpointLabel: 'نقطة اتصال النموذج:',
+          noEndpointNote: 'لم يتم ضبط خادم الاستدلال. شغّل app.py أو اضبط الرابط في الإعدادات.',
+          runBtn: 'تشغيل الاكتشاف',
+          processing: 'جارٍ إرسال الصورة وتشغيل نموذج YOLOv8n...',
+          step1: '1. رفع الصورة',
+          step2: '2. تشغيل الاستدلال',
+          step3: '3. عرض النتائج',
+          unavailableTitle: 'خادم النموذج غير متاح حاليًا',
+          unavailableDesc: 'شغّل الخادم الخلفي (python app.py) أو أدخل رابط API صحيح في الإعدادات. لا يقوم SiteGuard بتوليد نتائج وهمية على صور المستخدم.',
+          configSettingsBtn: 'ضبط الخادم في الإعدادات',
+          inspectDemoBtn: 'معاينة مشهد تجريبي جاهز',
+          retry: 'إعادة المحاولة',
+          unsupportedFile: 'نوع ملف غير مدعوم. يُرجى اختيار صورة بصيغة .jpg أو .jpeg أو .png أو .webp.',
+          demoHeading: 'معاينة تفاعلية تجريبية (صور عينات)',
+          demoSub: 'مشاهد جاهزة لاختبار عارض النتائج وأدوات الفلترة بدون رفع صورة.',
+          demoBadge: 'معاينة تجريبية · بيانات عينة (ليست استدلالًا حيًا)',
+          inspectDemo: 'استعراض نتائج العينة',
+          sceneATitle: 'مشهد عينة أ — منصة هيكل حديدي',
+          sceneADesc: 'عاملان على منصة إنشاءات؛ يوضح معدات الوقاية وعناصر الموقع ومخالفات السلامة.',
+          sceneBTitle: 'مشهد عينة ب — منطقة الرافعة الشوكية والتشوين',
+          sceneBDesc: 'ساحة تشوين تحتوي على رافعة شوكية ومراقب أرضي؛ يوضح الرافعة والمعدات والمخالفات.'
+        },
+
+        results: {
+          noActiveTitle: 'لا توجد نتيجة نشطة',
+          noActiveDesc: 'ارفع صورة لتحليلها بالنموذج أو افتح معاينة تجريبية لاستعراض النتائج.',
+          title: 'نتائج الاكتشاف',
+          demoBadge: 'معاينة تجريبية · بيانات عينة',
+          completedBadge: 'تم التحليل عبر النموذج',
+          sourceLabel: 'المصدر:',
+          thresholdLabel: 'عتبة الاستدلال:',
+          timeLabel: 'زمن التنفيذ:',
+          modelLabel: 'النموذج:',
+          modelVal: 'YOLOv8n (15 حقبة)',
+          analyzeAnother: 'تحليل صورة أخرى',
+          annotated: 'بالصناديق',
+          original: 'الأصلية',
+          fit: 'ملاءمة',
+          exportPng: 'تصدير PNG',
+          legendPPE: 'معدات وقاية',
+          legendViolation: 'مخالفة سلامة',
+          legendSite: 'عنصر موقع',
+          clickHint: 'اضغط على أي صندوق لعرض تفاصيله الكاملة',
+          summaryTitle: 'ملخص الاكتشافات',
+          visibleCount: 'عنصر ظاهر',
+          ppeLabel: 'معدات الوقاية',
+          violationLabel: 'المخالفات',
+          personLabel: 'الأشخاص',
+          siteLabel: 'عناصر الموقع',
+          summaryNote: 'الأرقام تعبّر عن اكتشافات مستقلة لكل عنصر، ولا تعني التحقق التلقائي من التزام كل عامل على حدة.',
+          displayControls: 'أدوات العرض والفلترة',
+          resetFilters: 'إعادة ضبط الفلاتر',
+          boxes: 'الصناديق',
+          labels: 'التسميات',
+          confidence: 'نسبة الثقة',
+          displayConfFilter: 'فلتر نسبة الثقة للعرض',
+          displayConfNote: 'يُصفّي النتائج المعروضة بصريًا فقط دون إعادة تشغيل النموذج.',
+          filterAll: 'الكل',
+          filterPPE: 'معدات الوقاية',
+          filterViolations: 'المخالفات',
+          filterSite: 'عناصر الموقع',
+          noDetectionsTitle: 'لم يتم العثور على اكتشافات',
+          noDetectionsDesc: 'لم يرجع النموذج عناصر تتجاوز عتبة الثقة المحددة أو الفلاتر النشطة. عدم ظهور اكتشاف لا يعني خلو الموقع من المخاطر.',
+          resetDisplayFilters: 'إعادة ضبط فلاتر العرض',
+          detectedObjectsTitle: 'العناصر المكتشفة',
+          sortBy: 'ترتيب حسب:',
+          sortConf: 'نسبة الثقة',
+          sortClass: 'الفئة',
+          colPreview: 'المعاينة',
+          colClass: 'الفئة',
+          colConf: 'الثقة',
+          colGroup: 'التصنيف',
+          colBBox: 'الإحداثيات المطبّعة (x, y, w, h)',
+          colAction: 'إجراء',
+          viewDetails: 'عرض التفاصيل',
+          snapshotExported: 'تم تصدير الصورة بصيغة PNG بنجاح.'
+        },
+
+        drawer: {
+          title: 'تفاصيل الاكتشاف',
+          close: 'إغلاق',
+          confidence: 'نسبة الثقة',
+          classId: 'رقم الفئة (ID)',
+          source: 'المصدر',
+          bbox: 'إحداثيات الصندوق',
+          modelClassification: 'تصنيف النموذج',
+          classificationDescPre: 'رصد النموذج جسمًا مصنّفًا كـ',
+          classificationDescPost: 'يُرجى مراجعة هذا الرصد بصريًا قبل اتخاذ أي إجراء.',
+          independentNote: 'ملاحظة: الاكتشافات المستقلة لا تربط تلقائيًا بين العامل ومعداته ولا تحدد هوية الشخص.'
+        },
+
+        performance: {
+          title: 'أداء النموذج',
+          subtitle: 'YOLOv8n · بيانات Construction-PPE · نتائج التحقق',
+          datasetLine: '800 صورة تدريب · 200 صورة تحقق · 2,961 عنصر تحقق · 12 فئة',
+          exp2Sub: 'التجربة 2 · 15 حقبة',
+          expCompTitle: 'مقارنة التجارب التدريبية',
+          expCompSub: 'التجربة الأولى (10 حقب) مقابل التجربة الثانية (15 حقبة · من أوزان yolov8n.pt الأساسية)',
+          e1Label: '10 حقب',
+          e2Label: '15 حقبة',
+          expSummary: 'حققت التجربة الثانية تحسنًا ملحوظًا عبر جميع مقاييس التحقق الأربعة مقارنة بالتجربة الأولى.',
+          compTableTitle: 'جدول مقارنة نتائج التحقق',
+          colMetric: 'المقياس',
+          colDelta: 'الفارق',
+          ppUnit: 'نقطة مئوية',
+          classPerfTitle: 'الأداء التفصيلي حسب الفئة (التجربة 2)',
+          classPerfSub: 'اختر مقياسًا واحدًا لمقارنة الفئات الموثّقة دون خلط أنواع المقاييس.',
+          reportedByClass: 'نتائج',
+          byClassSuffix: 'لكل فئة',
+          weakBadge: 'أداء ضعيف',
+          allReportedTitle: 'جميع مقاييس الفئات الموثّقة',
+          colClass: 'الفئة',
+          colValue: 'القيمة',
+          weakClassTitle: 'فئة ضعيفة الأداء:',
+          weakClassDesc: 'منطقة العينين والنظارات صغيرة نسبيًا مقارنة بالأجسام الكبيرة، كما أن أمثلتها محدودة في البيانات؛ لذا يظهر النموذج أداءً ضعيفًا في رصد هذه الفئة.',
+          valInstances: 'عينات التحقق',
+          futureDirectionsTitle: 'توصيات وتحسينات مستقبلية (غير منفذة بعد)',
+          futureDirections: [
+            'زيادة عدد وتنوّع أمثلة الفئات الضعيفة مثل no_goggle.',
+            'مراجعة جودة التوسيم (Annotations) وتوزيع الفئات في البيانات.',
+            'تجربة عدد أكبر من الحقب التدريبية (Epochs).',
+            'اختبار معمارية أكبر مثل YOLOv8s أو YOLOv8m.'
+          ],
+          trainConfigTitle: 'إعدادات التدريب المستخدمة',
+          configLabels: [
+            ['الأوزان الابتدائية', 'yolov8n.pt'],
+            ['منهجية التدريب', 'نقل التعلّم / الضبط الدقيق (Fine-tuning)'],
+            ['مجموعة البيانات', 'Construction-PPE (800 تدريب / 200 تحقق)'],
+            ['حجم الصورة', '640 × 640'],
+            ['حجم الدفعة (Batch)', '8'],
+            ['حقب التجربة الأولى', '10'],
+            ['حقب التجربة الثانية', '15 (من أوزان yolov8n.pt جديدة)'],
+            ['معدل التعلم الابتدائي', '0.01'],
+            ['المُحسِّن (Optimizer)', 'auto'],
+            ['Mosaic', '1.0'],
+            ['الدقة المختلطة (AMP)', 'true'],
+            ['بيئة التشغيل والعتاد', 'Google Colab · CUDA:0 / NVIDIA Tesla T4']
+          ]
+        },
+
+        history: {
+          title: 'سجل التحليلات',
+          subtitle: 'جلسات التحليل ونتائج الاستدلال المحفوظة من الخادم المتصل.',
+          connectedBadge: 'متصل بالخادم',
+          requiredBadge: 'يتطلب اتصالًا بالخادم',
+          refreshBtn: 'تحديث',
+          emptyConnectedTitle: 'لا توجد تحليلات محفوظة بعد',
+          emptyConnectedDesc: 'ارفع صورة في صفحة تحليل الوسائط لتشغيل نموذج YOLOv8n، وستظهر النتائج المحفوظة هنا تلقائيًا.',
+          disconnectedTitle: 'سجل التحليلات غير متصل بالخادم حاليًا',
+          disconnectedDesc: 'شغّل الخادم الخلفي (python app.py) للربط الفعلي بالنموذج وحفظ واسترجاع التحليلات السابقة. لا يعرض SiteGuard سجلات وهمية.',
+          goAnalyze: 'الانتقال إلى تحليل الوسائط',
+          colFile: 'اسم الصورة',
+          colDate: 'وقت التحليل',
+          colThreshold: 'عتبة الثقة',
+          colSummary: 'الملخص',
+          colTime: 'زمن الاستدلال',
+          colActions: 'إجراءات',
+          openBtn: 'عرض النتيجة',
+          deleteBtn: 'حذف',
+          deletedToast: 'تم حذف سجل التحليل.'
+        },
+
+        live: {
+          title: 'مراقبة الكاميرا المباشرة',
+          subtitle: 'استدلال لحظي لبث الكاميرات في مواقع البناء.',
+          badge: 'يتطلب تكامل',
+          heading: 'خدمة استدلال البث المباشر غير مدمجة',
+          desc: 'مراقبة الكاميرا المباشرة غير مفعّلة في هذه النسخة. تشغيل بث كاميرا المتصفح وحده لا يمثل استدلالًا للنموذج؛ بل يتطلب خدمة بث ومعالجة مستمرة مخصصة.',
+          btn: 'تحليل صورة ثابتة بدلًا من ذلك'
+        },
+
+        settings: {
+          title: 'الإعدادات',
+          subtitle: 'إدارة تفضيلات عرض الاكتشافات وإعداد الاتصال بالخادم الخلفي للنموذج.',
+          detPrefsTitle: 'تفضيلات الاكتشاف',
+          defaultConfLabel: 'عتبة الثقة الافتراضية',
+          prefBoxes: 'إظهار صناديق الاكتشاف افتراضيًا',
+          prefLabels: 'إظهار أسماء الفئات افتراضيًا',
+          prefConf: 'إظهار نسب الثقة افتراضيًا',
+          dispPrefsTitle: 'تفضيلات العرض',
+          tableDensityTitle: 'كثافة صفوف الجداول',
+          tableDensityDesc: 'تعديل المسافة الرأسية داخل جداول النتائج والمقاييس.',
+          comfortable: 'مريح',
+          compact: 'مضغوط',
+          backendTitle: 'إعداد الاتصال بخادم النموذج (API)',
+          backendDesc: 'اتركه فارغًا للاتصال تلقائيًا بنفس الخادم عند تشغيل app.py، أو أدخل رابط FastAPI مخصص يدعم GET /api/model/status و POST /api/detections/image.',
+          testBtn: 'اختبار الاتصال',
+          clearBtn: 'استخدام الخادم المحلي التلقائي',
+          modelInfoTitle: 'معلومات النموذج (للقراءة فقط)',
+          model: 'النموذج',
+          experiment: 'التجربة',
+          classes: 'الفئات',
+          dataset: 'البيانات',
+          weightsNote: 'الأوزان النشطة: experiment_2_weights/best.pt (التجربة 2 · 15 حقبة).',
+          toastConnected: 'تم الاتصال بالخادم بنجاح: نموذج YOLOv8n جاهز.',
+          toastUnreachable: 'تعذر الوصول إلى GET /api/model/status. النموذج غير متاح.',
+          toastCleared: 'تمت إعادة التعيين إلى الكشف التلقائي عن الخادم المحلي.',
+          toastInvalidUrl: 'أدخل رابط API صحيحًا أو استخدم الاتصال المحلي التلقائي.'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. VERIFIED PROJECT DATA
+    // =========================================================================
+    const MODEL_DATA = {
+      experiments: {
+        exp1: { metrics: { precision: 83.25, recall: 65.50, mAP50: 71.79, mAP50_95: 49.98 } },
+        exp2: { metrics: { precision: 84.90, recall: 65.90, mAP50: 73.40, mAP50_95: 51.20 } }
+      },
+      classWiseReported: [
+        { className: 'goggles', metric: 'mAP50', value: 93.8 },
+        { className: 'goggles', metric: 'Recall', value: 94.2 },
+        { className: 'Person', metric: 'mAP50', value: 92.7 },
+        { className: 'Person', metric: 'mAP50-95', value: 75.2 },
+        { className: 'vest', metric: 'mAP50', value: 90.7 },
+        { className: 'vest', metric: 'Precision', value: 93.8 },
+        { className: 'helmet', metric: 'mAP50', value: 82.5 },
+        { className: 'helmet', metric: 'Precision', value: 93.7 },
+        { className: 'no_goggle', metric: 'mAP50', value: 20.9, weak: true },
+        { className: 'no_goggle', metric: 'Recall', value: 5.93, weak: true },
+        { className: 'no_goggle', metric: 'mAP50-95', value: 4.91, weak: true }
+      ]
+    };
+
+    const CLASS_DEFINITIONS = [
+      { id: 0, className: 'helmet', group: 'ppe' },
+      { id: 1, className: 'gloves', group: 'ppe' },
+      { id: 2, className: 'vest', group: 'ppe' },
+      { id: 3, className: 'boots', group: 'ppe' },
+      { id: 4, className: 'goggles', group: 'ppe' },
+      { id: 5, className: 'Person', group: 'site' },
+      { id: 6, className: 'no_helmet', group: 'violation' },
+      { id: 7, className: 'no_goggle', group: 'violation' },
+      { id: 8, className: 'no_gloves', group: 'violation' },
+      { id: 9, className: 'no_boots', group: 'violation' },
+      { id: 10, className: 'forklift', group: 'site' },
+      { id: 11, className: 'no_vest', group: 'violation' }
+    ];
+
+    const CLASS_MAP = Object.fromEntries(CLASS_DEFINITIONS.map(c => [c.className, c]));
+
+    const GROUP_COLORS = {
+      ppe: { color: '#398365', tint: '#EDF5F1', icon: 'shield-check' },
+      violation: { color: '#D97732', tint: '#FDF3EC', icon: 'shield-alert' },
+      site: { color: '#277DA1', tint: '#EDF5F9', icon: 'user-round' }
+    };
+
+    function getGroupMeta(groupKey) {
+      const t = I18N[state.lang].groups;
+      const c = GROUP_COLORS[groupKey] || GROUP_COLORS.site;
+      const name = groupKey === 'ppe' ? t.ppe : groupKey === 'violation' ? t.violation : t.site;
+      const shortLabel = groupKey === 'ppe' ? t.ppeShort : groupKey === 'violation' ? t.violationShort : t.siteShort;
+      return { ...c, name, shortLabel };
+    }
+
+    function getClassMeta(className) {
+      const base = CLASS_MAP[className] || { id: '-', className, group: 'site' };
+      const localized = I18N[state.lang].classes[className];
+      return {
+        ...base,
+        label: localized ? localized.label : className,
+        description: localized ? localized.desc : className
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE & PREFERENCES
+    // =========================================================================
+    const DEFAULT_PREFS = {
+      defaultThreshold: 0.25,
+      showBoxes: true,
+      showLabels: true,
+      showConfidence: true,
+      tableDensity: 'comfortable',
+      apiBaseUrl: ''
+    };
+
+    function loadPrefs() {
+      try {
+        const saved = localStorage.getItem('siteguard_prefs');
+        return saved ? { ...DEFAULT_PREFS, ...JSON.parse(saved) } : { ...DEFAULT_PREFS };
+      } catch {
+        return { ...DEFAULT_PREFS };
+      }
+    }
+
+    function savePrefs(prefs) {
+      try {
+        localStorage.setItem('siteguard_prefs', JSON.stringify(prefs));
+      } catch {}
+    }
+
+    function loadLang() {
+      try {
+        const saved = localStorage.getItem('siteguard_lang');
+        return saved === 'ar' ? 'ar' : 'en';
+      } catch {
+        return 'en';
+      }
+    }
+
+    function saveLang(lang) {
+      try {
+        localStorage.setItem('siteguard_lang', lang);
+      } catch {}
+    }
+
+    const state = {
+      lang: loadLang(),
+      route: 'overview',
+      prefs: loadPrefs(),
+      modelBackend: {
+        status: 'demo', // 'demo' | 'loaded' | 'unavailable'
+        device: null,
+        weightsPath: null,
+        persistence: 'server'
+      },
+      historyRecords: [],
+      upload: {
+        file: null,
+        previewUrl: null,
+        error: null,
+        threshold: 0.25,
+        showBoxes: true,
+        showLabels: true,
+        showConfidence: true,
+        phase: 'idle', // 'idle' | 'uploading' | 'running' | 'rendering' | 'error' | 'unavailable'
+        phaseError: null
+      },
+      currentAnalysis: null,
+      drawerOpenDetId: null,
+      viewer: {
+        viewMode: 'annotated',
+        zoom: 1,
+        showBoxes: true,
+        showLabels: true,
+        showConfidence: true,
+        displayThreshold: 0.25,
+        groupFilter: 'all',
+        classFilter: null,
+        selectedDetectionId: null,
+        sortBy: 'confidence',
+        sortDir: 'desc'
+      },
+      performance: {
+        selectedMetric: 'mAP50'
+      }
+    };
+
+    state.upload.threshold = state.prefs.defaultThreshold;
+    state.upload.showBoxes = state.prefs.showBoxes;
+    state.upload.showLabels = state.prefs.showLabels;
+    state.upload.showConfidence = state.prefs.showConfidence;
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    function getEffectiveApiBase() {
+      const custom = (state.prefs.apiBaseUrl || '').trim().replace(/\/$/, '');
+      if (custom) return custom;
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        return window.location.origin;
+      }
+      return '';
+    }
+
+    function resolveMediaUrl(url) {
+      if (!url) return '';
+      if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
+        return url;
+      }
+      const base = getEffectiveApiBase();
+      return base ? `${base}${url.startsWith('/') ? '' : '/'}${url}` : url;
+    }
+
+    // =========================================================================
+    // 4. PROCEDURAL DEMO SCENES (ISOLATED SAMPLE PREVIEW)
+    // =========================================================================
+    const DEMO_SCENES = {
+      sceneA: {
+        id: 'demo-scene-a',
+        fileName: 'sample_framing_deck_01.png',
+        width: 960,
+        height: 600,
+        detections: [
+          { id: 'det-a1', classId: 5, className: 'Person', confidence: 0.94, boundingBox: { x: 0.17, y: 0.20, width: 0.21, height: 0.68 } },
+          { id: 'det-a2', classId: 0, className: 'helmet', confidence: 0.91, boundingBox: { x: 0.23, y: 0.19, width: 0.09, height: 0.09 } },
+          { id: 'det-a3', classId: 4, className: 'goggles', confidence: 0.87, boundingBox: { x: 0.25, y: 0.27, width: 0.055, height: 0.038 } },
+          { id: 'det-a4', classId: 2, className: 'vest', confidence: 0.93, boundingBox: { x: 0.21, y: 0.36, width: 0.13, height: 0.23 } },
+          { id: 'det-a5', classId: 1, className: 'gloves', confidence: 0.82, boundingBox: { x: 0.33, y: 0.51, width: 0.05, height: 0.06 } },
+          { id: 'det-a6', classId: 3, className: 'boots', confidence: 0.86, boundingBox: { x: 0.21, y: 0.80, width: 0.13, height: 0.09 } },
+          { id: 'det-a7', classId: 5, className: 'Person', confidence: 0.92, boundingBox: { x: 0.59, y: 0.23, width: 0.21, height: 0.65 } },
+          { id: 'det-a8', classId: 6, className: 'no_helmet', confidence: 0.88, boundingBox: { x: 0.65, y: 0.22, width: 0.09, height: 0.10 } },
+          { id: 'det-a9', classId: 11, className: 'no_vest', confidence: 0.84, boundingBox: { x: 0.63, y: 0.37, width: 0.13, height: 0.22 } },
+          { id: 'det-a10', classId: 3, className: 'boots', confidence: 0.79, boundingBox: { x: 0.63, y: 0.80, width: 0.13, height: 0.09 } }
+        ]
+      },
+      sceneB: {
+        id: 'demo-scene-b',
+        fileName: 'sample_forklift_staging_02.png',
+        width: 960,
+        height: 600,
+        detections: [
+          { id: 'det-b1', classId: 10, className: 'forklift', confidence: 0.95, boundingBox: { x: 0.08, y: 0.30, width: 0.42, height: 0.54 } },
+          { id: 'det-b2', classId: 5, className: 'Person', confidence: 0.93, boundingBox: { x: 0.64, y: 0.22, width: 0.20, height: 0.66 } },
+          { id: 'det-b3', classId: 0, className: 'helmet', confidence: 0.90, boundingBox: { x: 0.70, y: 0.21, width: 0.085, height: 0.085 } },
+          { id: 'det-b4', classId: 2, className: 'vest', confidence: 0.92, boundingBox: { x: 0.68, y: 0.37, width: 0.125, height: 0.22 } },
+          { id: 'det-b5', classId: 8, className: 'no_gloves', confidence: 0.74, boundingBox: { x: 0.62, y: 0.50, width: 0.055, height: 0.06 } },
+          { id: 'det-b6', classId: 7, className: 'no_goggle', confidence: 0.34, boundingBox: { x: 0.715, y: 0.285, width: 0.055, height: 0.038 } },
+          { id: 'det-b7', classId: 3, className: 'boots', confidence: 0.85, boundingBox: { x: 0.68, y: 0.80, width: 0.125, height: 0.09 } }
+        ]
+      }
+    };
+
+    const renderedDemoDataUrls = {};
+
+    function renderDemoSceneDataUrl(sceneKey) {
+      if (renderedDemoDataUrls[sceneKey]) return renderedDemoDataUrls[sceneKey];
+      const scene = DEMO_SCENES[sceneKey];
+      const canvas = document.createElement('canvas');
+      canvas.width = scene.width;
+      canvas.height = scene.height;
+      const ctx = canvas.getContext('2d');
+      const W = scene.width;
+      const H = scene.height;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.68);
+      skyGrad.addColorStop(0, '#DCE5EC');
+      skyGrad.addColorStop(1, '#EEF3F6');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H * 0.68);
+
+      ctx.fillStyle = '#C8D1D7';
+      ctx.fillRect(0, H * 0.68, W, H * 0.32);
+      ctx.strokeStyle = '#AEB9C2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.68);
+      ctx.lineTo(W, H * 0.68);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(120, 138, 152, 0.28)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(W * (i / 8), H * 0.68);
+        ctx.lineTo(W * (i / 8) + (i - 4) * 45, H);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#97A8B5';
+      ctx.fillRect(40, 40, 18, H * 0.64);
+      ctx.fillRect(W - 58, 40, 18, H * 0.64);
+      ctx.fillRect(40, 56, W - 80, 16);
+
+      ctx.strokeStyle = '#D98E32';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(60, H * 0.56);
+      ctx.lineTo(W - 60, H * 0.56);
+      ctx.moveTo(60, H * 0.62);
+      ctx.lineTo(W - 60, H * 0.62);
+      ctx.stroke();
+
+      function drawWorker(cxNorm, opts) {
+        const cx = cxNorm * W;
+        const headY = opts.headY * H;
+        ctx.fillStyle = 'rgba(23, 43, 58, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(cx, H * 0.88, 66, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2F4354';
+        ctx.fillRect(cx - 38, H * 0.59, 30, H * 0.23);
+        ctx.fillRect(cx + 8, H * 0.59, 30, H * 0.23);
+
+        ctx.fillStyle = '#4A3828';
+        ctx.beginPath();
+        ctx.roundRect(cx - 44, H * 0.81, 40, 42, 8);
+        ctx.roundRect(cx + 4, H * 0.81, 40, 42, 8);
+        ctx.fill();
+
+        ctx.fillStyle = opts.vest ? '#384D5E' : '#4E6578';
+        ctx.beginPath();
+        ctx.roundRect(cx - 50, H * 0.36, 100, H * 0.24, 14);
+        ctx.fill();
+
+        if (opts.vest) {
+          ctx.fillStyle = '#E6A71A';
+          ctx.beginPath();
+          ctx.roundRect(cx - 48, H * 0.365, 96, H * 0.22, 10);
+          ctx.fill();
+          ctx.fillStyle = '#E5EDF2';
+          ctx.fillRect(cx - 46, H * 0.48, 92, 11);
+          ctx.fillRect(cx - 46, H * 0.535, 92, 11);
+        }
+
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#384D5E';
+        ctx.beginPath();
+        ctx.moveTo(cx - 48, H * 0.40);
+        ctx.lineTo(cx - 72, H * 0.53);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 48, H * 0.40);
+        ctx.lineTo(cx + 72, H * 0.53);
+        ctx.stroke();
+
+        ctx.fillStyle = opts.gloves ? '#2D5D7B' : '#D9A78B';
+        ctx.beginPath();
+        ctx.arc(cx - 74, H * 0.54, 13, 0, Math.PI * 2);
+        ctx.arc(cx + 74, H * 0.54, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#D9A78B';
+        ctx.fillRect(cx - 12, headY + 26, 24, 22);
+        ctx.beginPath();
+        ctx.arc(cx, headY + 12, 29, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!opts.helmet) {
+          ctx.fillStyle = '#3A2E28';
+          ctx.beginPath();
+          ctx.arc(cx, headY + 5, 29, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (opts.goggles) {
+          ctx.fillStyle = '#1E3445';
+          ctx.fillRect(cx - 24, headY + 4, 48, 13);
+          ctx.fillStyle = '#89CBE3';
+          ctx.fillRect(cx - 20, headY + 6, 17, 9);
+          ctx.fillRect(cx + 3, headY + 6, 17, 9);
+        } else {
+          ctx.fillStyle = '#253746';
+          ctx.beginPath();
+          ctx.arc(cx - 9, headY + 10, 2.5, 0, Math.PI * 2);
+          ctx.arc(cx + 9, headY + 10, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (opts.helmet) {
+          ctx.fillStyle = '#F2C12E';
+          ctx.beginPath();
+          ctx.arc(cx, headY + 2, 34, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(cx - 40, headY - 2, 80, 9);
+        }
+      }
+
+      if (sceneKey === 'sceneA') {
+        drawWorker(0.275, { headY: 0.255, helmet: true, goggles: true, vest: true, gloves: true });
+        drawWorker(0.695, { headY: 0.275, helmet: false, goggles: false, vest: false, gloves: false });
+      } else {
+        ctx.fillStyle = 'rgba(23, 43, 58, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.29, H * 0.83, 185, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#253746';
+        ctx.fillRect(W * 0.38, H * 0.31, 18, H * 0.49);
+        ctx.fillRect(W * 0.398, H * 0.74, 88, 12);
+        ctx.fillStyle = '#B88953';
+        ctx.fillRect(W * 0.41, H * 0.65, 76, 52);
+
+        ctx.strokeStyle = '#1D2D3A';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(W * 0.17, H * 0.33, W * 0.19, H * 0.26);
+
+        ctx.fillStyle = '#E08E2B';
+        ctx.beginPath();
+        ctx.roundRect(W * 0.095, H * 0.56, W * 0.29, H * 0.21, 12);
+        ctx.fill();
+
+        ctx.fillStyle = '#172B3A';
+        ctx.beginPath();
+        ctx.arc(W * 0.16, H * 0.78, 36, 0, Math.PI * 2);
+        ctx.arc(W * 0.33, H * 0.78, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawWorker(0.742, { headY: 0.27, helmet: true, goggles: false, vest: true, gloves: false });
+      }
+
+      ctx.fillStyle = 'rgba(23, 43, 58, 0.72)';
+      ctx.fillRect(14, H - 34, 245, 22);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '500 11px Inter, sans-serif';
+      ctx.fillText('SAMPLE MEDIA · DEMO PREVIEW ONLY', 22, H - 19);
+
+      const url = canvas.toDataURL('image/png');
+      renderedDemoDataUrls[sceneKey] = url;
+      return url;
+    }
+
+    // =========================================================================
+    // 5. UTILITIES & BACKEND SYNC
+    // =========================================================================
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '—';
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleString(state.lang === 'ar' ? 'ar-EG' : 'en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return isoStr;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-info bg-surface text-ink',
+        success: 'border-success bg-success-tint text-success',
+        warning: 'border-warning bg-warning-tint text-warning',
+        danger: 'border-danger bg-danger-tint text-danger'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border-s-4 ${colors[type] || colors.info} border border-hairline px-4 py-3 rounded-lg shadow-md text-[13px] font-medium max-w-sm`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function computeSummary(detections) {
+      let person = 0, ppe = 0, violation = 0, site = 0;
+      detections.forEach(d => {
+        const meta = CLASS_MAP[d.className];
+        if (!meta) return;
+        if (d.className === 'Person') person++;
+        if (meta.group === 'ppe') ppe++;
+        else if (meta.group === 'violation') violation++;
+        else if (meta.group === 'site') site++;
+      });
+      return { total: detections.length, person, ppe, violation, site };
+    }
+
+    async function checkModelStatus() {
+      const base = getEffectiveApiBase();
+      if (!base) {
+        state.modelBackend.status = 'demo';
+        updateModelStatusUI();
+        return false;
+      }
+      try {
+        const res = await fetch(`${base}/api/model/status`);
+        const data = await res.json();
+        if (res.ok && data.status === 'loaded') {
+          state.modelBackend.status = 'loaded';
+          state.modelBackend.device = data.device || null;
+          state.modelBackend.weightsPath = data.weightsPath || null;
+          state.modelBackend.persistence = data.persistence || 'server';
+          updateModelStatusUI();
+          return true;
+        }
+        state.modelBackend.status = 'unavailable';
+        updateModelStatusUI();
+        return false;
+      } catch {
+        state.modelBackend.status = state.prefs.apiBaseUrl ? 'unavailable' : 'demo';
+        updateModelStatusUI();
+        return false;
+      }
+    }
+
+    function loadLocalHistory() {
+      try {
+        const raw = localStorage.getItem('siteguard_local_history');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalHistory(records) {
+      let list = records.slice(0, 8);
+      while (list.length > 0) {
+        try {
+          localStorage.setItem('siteguard_local_history', JSON.stringify(list));
+          return;
+        } catch {
+          list = list.slice(0, list.length - 1);
+        }
+      }
+    }
+
+    async function fetchAnalysesHistory() {
+      const base = getEffectiveApiBase();
+      if (!base || state.modelBackend.status !== 'loaded') {
+        state.historyRecords = [];
+        return;
+      }
+      if (state.modelBackend.persistence === 'stateless') {
+        state.historyRecords = loadLocalHistory();
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/api/analyses`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.persistence === 'stateless') {
+          state.modelBackend.persistence = 'stateless';
+          state.historyRecords = loadLocalHistory();
+        } else {
+          state.historyRecords = Array.isArray(data.analyses) ? data.analyses : [];
+        }
+      } catch {}
+    }
+
+    function updateModelStatusUI() {
+      const textMap = t();
+      const dot = document.getElementById('sidebar-status-dot');
+      const text = document.getElementById('sidebar-status-text');
+      const topBadge = document.getElementById('topbar-status-badge');
+
+      if (state.modelBackend.status === 'loaded') {
+        dot.className = 'w-2 h-2 rounded-full bg-success mt-1 shrink-0';
+        text.className = 'text-[#B5DFCD] leading-snug';
+        text.textContent = textMap.statusLoadedSidebar;
+        topBadge.className = 'inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-md border border-success/30 bg-success-tint text-success';
+        topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-success"></span><span>${textMap.statusLoadedBadge}</span>`;
+      } else if (state.modelBackend.status === 'unavailable') {
+        dot.className = 'w-2 h-2 rounded-full bg-danger mt-1 shrink-0';
+        text.className = 'text-[#F0B8B8] leading-snug';
+        text.textContent = textMap.statusUnavailableSidebar;
+        topBadge.className = 'inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-md border border-danger/30 bg-danger-tint text-danger';
+        topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-danger"></span><span>${textMap.statusUnavailableBadge}</span>`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-warning mt-1 shrink-0';
+        text.className = 'text-[#E0C8B5] leading-snug';
+        text.textContent = textMap.statusDemoSidebar;
+        topBadge.className = 'inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-md border border-warning/30 bg-warning-tint text-warning';
+        topBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-warning"></span><span>${textMap.statusDemoBadge}</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. LANGUAGE & DIRECTION SWITCHING (FULL AR / EN)
+    // =========================================================================
+    function applyLanguageAttributes() {
+      const isAr = state.lang === 'ar';
+      const textMap = t();
+
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.title = textMap.pageTitle;
+
+      // Update static shell text
+      document.getElementById('brand-subtitle').textContent = textMap.brandSubtitle;
+      document.getElementById('sidebar-footer-label').textContent = textMap.activeModelConfig;
+      document.getElementById('sidebar-footer-exp').textContent = textMap.exp2Label;
+      document.getElementById('topbar-prototype-text').textContent = textMap.academicPrototype;
+      document.getElementById('lang-toggle-label').textContent = textMap.langButtonLabel;
+      document.getElementById('lang-toggle-btn').setAttribute('aria-label', textMap.langButtonAria);
+      document.getElementById('drawer-title').textContent = textMap.drawer.title;
+      document.getElementById('drawer-footer-close').textContent = textMap.drawer.close;
+
+      // Update sidebar off-canvas translation class for LTR vs RTL
+      const sidebar = document.getElementById('sidebar');
+      const isClosedMobile = sidebar.classList.contains('-translate-x-full') || sidebar.classList.contains('translate-x-full');
+      sidebar.classList.remove('-translate-x-full', 'translate-x-full');
+      if (isClosedMobile) {
+        sidebar.classList.add(isAr ? 'translate-x-full' : '-translate-x-full');
+      }
+
+      // Update drawer off-canvas translation class for LTR vs RTL
+      const drawer = document.getElementById('details-drawer');
+      const isDrawerClosed = drawer.classList.contains('translate-y-full');
+      drawer.classList.remove('md:translate-x-full', 'md:-translate-x-full');
+      if (isDrawerClosed) {
+        drawer.classList.add(isAr ? 'md:-translate-x-full' : 'md:translate-x-full');
+      }
+
+      renderSidebarNav();
+      updateModelStatusUI();
+    }
+
+    function renderSidebarNav() {
+      const n = t().nav;
+      const isLoaded = state.modelBackend.status === 'loaded';
+      const historyCount = state.historyRecords.length;
+
+      document.getElementById('sidebar-nav').innerHTML = `
+        <button type="button" data-nav="overview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#CBD7E0] hover:bg-[#22394B] hover:text-white transition-colors text-start">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>${n.overview}</span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3 text-[12px] font-medium text-[#8499A8]">${n.monitoringGroup}</div>
+        <button type="button" data-nav="analyze" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#CBD7E0] hover:bg-[#22394B] hover:text-white transition-colors text-start">
+          <i data-lucide="scan-search" class="w-4 h-4 shrink-0"></i>
+          <span>${n.analyze}</span>
+        </button>
+        <button type="button" data-nav="live" class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#9FB3C2] hover:bg-[#22394B] hover:text-white transition-colors text-start">
+          <span class="flex items-center gap-3 min-w-0">
+            <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">${n.live}</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#243B4D] text-[#B8C7D3] shrink-0">${n.integrationBadge}</span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3 text-[12px] font-medium text-[#8499A8]">${n.recordsGroup}</div>
+        <button type="button" data-nav="history" class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#CBD7E0] hover:bg-[#22394B] hover:text-white transition-colors text-start">
+          <span class="flex items-center gap-3 min-w-0">
+            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">${n.history}</span>
+          </span>
+          ${isLoaded
+            ? `<span class="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[#243B4D] text-[#B8C7D3] shrink-0">${historyCount}</span>`
+            : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#243B4D] text-[#B8C7D3] shrink-0">${n.soonBadge}</span>`}
+        </button>
+        <button type="button" data-nav="performance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#CBD7E0] hover:bg-[#22394B] hover:text-white transition-colors text-start">
+          <i data-lucide="chart-no-axes-combined" class="w-4 h-4 shrink-0"></i>
+          <span>${n.performance}</span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3 text-[12px] font-medium text-[#8499A8]">${n.systemGroup}</div>
+        <button type="button" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#CBD7E0] hover:bg-[#22394B] hover:text-white transition-colors text-start">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>${n.settings}</span>
+        </button>
+      `;
+
+      document.querySelectorAll('#sidebar [data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.getAttribute('data-nav')));
+      });
+      highlightActiveNavItem();
+    }
+
+    function highlightActiveNavItem() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const isActive = target === state.route || (state.route === 'results' && target === 'analyze');
+        if (isActive) {
+          btn.classList.add('bg-[#243B4D]', 'text-white');
+          btn.classList.remove('text-[#CBD7E0]', 'text-[#9FB3C2]');
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.classList.remove('bg-[#243B4D]', 'text-white');
+          btn.classList.add(target === 'live' ? 'text-[#9FB3C2]' : 'text-[#CBD7E0]');
+          btn.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ar' : 'en';
+      saveLang(state.lang);
+      applyLanguageAttributes();
+      document.getElementById('topbar-breadcrumb').textContent = t().routeTitles[state.route] || 'SiteGuard';
+      renderCurrentScreen();
+      if (state.drawerOpenDetId && state.currentAnalysis) {
+        openDetailsDrawer(state.drawerOpenDetId);
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. NAVIGATION & SHELL CONTROL
+    // =========================================================================
+    function navigate(route) {
+      state.route = route;
+      closeMobileSidebar();
+      closeDetailsDrawer();
+
+      document.getElementById('topbar-breadcrumb').textContent = t().routeTitles[route] || 'SiteGuard';
+      highlightActiveNavItem();
+      renderCurrentScreen();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function openMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.remove('-translate-x-full', 'translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.add(state.lang === 'ar' ? 'translate-x-full' : '-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. SCREEN RENDERERS
+    // =========================================================================
+    function renderCurrentScreen() {
+      const container = document.getElementById('main-content');
+      if (state.route === 'overview') container.innerHTML = renderOverviewScreen();
+      else if (state.route === 'analyze') container.innerHTML = renderAnalyzeScreen();
+      else if (state.route === 'results') container.innerHTML = renderResultsScreen();
+      else if (state.route === 'performance') container.innerHTML = renderPerformanceScreen();
+      else if (state.route === 'history') container.innerHTML = renderHistoryScreen();
+      else if (state.route === 'live') container.innerHTML = renderLiveScreen();
+      else if (state.route === 'settings') container.innerHTML = renderSettingsScreen();
+
+      lucide.createIcons();
+      bindScreenEvents();
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 1: OVERVIEW
+    // -------------------------------------------------------------------------
+    function renderOverviewScreen() {
+      const o = t().overview;
+      const mt = t().metrics;
+      const m = MODEL_DATA.experiments.exp2.metrics;
+      const recent = state.historyRecords.slice(0, 5);
+      const isLoaded = state.modelBackend.status === 'loaded';
+
+      return `
+        <div class="max-w-[1280px] mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="font-display font-bold text-[26px] text-navy leading-tight">${o.title}</h1>
+              <p class="text-[14px] text-muted mt-1">${o.subtitle}</p>
+            </div>
+            <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E] inline-flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="scan-search" class="w-4 h-4"></i>
+              <span>${o.analyzeBtn}</span>
+            </button>
+          </div>
+
+          <section aria-label="Model configuration summary" class="bg-surface border border-hairline rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x rtl:divide-x-reverse divide-hairline">
+            <div class="px-5 py-3.5">
+              <div class="text-[12px] text-muted">${o.detectionModel}</div>
+              <div class="font-display font-semibold text-[15px] text-navy mt-0.5">YOLOv8n</div>
+            </div>
+            <div class="px-5 py-3.5">
+              <div class="text-[12px] text-muted">${o.experiment}</div>
+              <div class="font-display font-semibold text-[15px] text-navy mt-0.5">${t().exp2Label}</div>
+            </div>
+            <div class="px-5 py-3.5">
+              <div class="text-[12px] text-muted">${o.detectionClasses}</div>
+              <div class="font-display font-semibold text-[15px] text-navy mt-0.5 tabular-nums">${o.classesCount}</div>
+            </div>
+            <div class="px-5 py-3.5">
+              <div class="text-[12px] text-muted">${o.validationSet}</div>
+              <div class="font-display font-semibold text-[15px] text-navy mt-0.5 tabular-nums">${o.validationSetVal}</div>
+            </div>
+          </section>
+
+          <section aria-labelledby="start-analysis-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-hairline">
+              <h2 id="start-analysis-heading" class="font-display font-semibold text-[18px] text-navy">${o.startHeading}</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-hairline">
+              <div class="lg:col-span-8 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-lg">
+                  <div class="inline-flex items-center gap-2 text-[12px] font-medium text-info bg-info-tint px-2.5 py-1 rounded-md">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>${o.primaryWorkflow}</span>
+                  </div>
+                  <h3 class="font-display font-semibold text-[20px] text-navy">${o.analyzeBtn}</h3>
+                  <p class="text-[14px] text-muted leading-relaxed">${o.startDesc}</p>
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E] inline-flex items-center gap-2">
+                      <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                      <span>${o.analyzeBtn}</span>
+                    </button>
+                    <button type="button" data-open-demo="sceneA" class="h-10 px-4 rounded-lg border border-hairline bg-surface text-ink text-[14px] font-medium hover:bg-canvas inline-flex items-center gap-2">
+                      <i data-lucide="eye" class="w-4 h-4 text-info"></i>
+                      <span>${o.openDemo}</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="hidden sm:block shrink-0" aria-hidden="true">
+                  <svg width="156" height="120" viewBox="0 0 156 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="6" y="10" width="144" height="100" rx="6" fill="#F5F7F8" stroke="#E1E7EA" stroke-width="1.2"/>
+                    <path d="M22 96H134" stroke="#9EB0BC" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M36 96V34H62V96" stroke="#687783" stroke-width="1.4"/>
+                    <path d="M36 52H62M36 68H62M36 82H62" stroke="#CBD5DC" stroke-width="1.2"/>
+                    <path d="M96 96V24M74 34H132M96 24L126 34M96 24L78 34" stroke="#172B3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M122 34V54" stroke="#687783" stroke-width="1.2" stroke-dasharray="2 2"/>
+                    <rect x="114" y="54" width="16" height="12" rx="1.5" stroke="#D97732" stroke-width="1.4" fill="#FDF3EC"/>
+                    <path d="M74 62H82M74 62V70M102 62H94M102 62V70M74 92H82M74 92V84M102 92H94M102 92V84" stroke="#398365" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="88" cy="73" r="4" stroke="#253746" stroke-width="1.4"/>
+                    <path d="M81 88C81 83.5 84 81 88 81C92 81 95 83.5 95 88" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="lg:col-span-4 p-6 bg-canvas/60 flex flex-col justify-between gap-4">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
+                      <i data-lucide="camera" class="w-4 h-4"></i>
+                      <span>${o.liveCamera}</span>
+                    </span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded border border-hairline bg-surface text-muted">${o.integrationRequired}</span>
+                  </div>
+                  <p class="text-[13px] text-muted leading-relaxed">${o.liveCameraDesc}</p>
+                </div>
+                <div>
+                  <button type="button" data-nav="live" class="h-9 px-3.5 rounded-lg border border-hairline bg-surface text-muted text-[13px] font-medium hover:text-ink">
+                    ${o.viewIntegration}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="val-metrics-heading" class="bg-surface border border-hairline rounded-lg">
+            <div class="px-6 py-4 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="val-metrics-heading" class="font-display font-semibold text-[18px] text-navy">${o.valMetricsHeading}</h2>
+                <p class="text-[12px] text-muted mt-0.5">${o.valMetricsSub}</p>
+              </div>
+              <button type="button" data-nav="performance" class="text-[13px] font-medium text-info hover:underline self-start sm:self-auto">
+                ${o.viewFullPerf}
+              </button>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x rtl:divide-x-reverse divide-hairline">
+              ${renderMetricCell(mt.precision, `${m.precision.toFixed(2)}%`, mt.precisionDef, `+1.65 ${t().performance.ppUnit} ${o.exp1Delta}`)}
+              ${renderMetricCell(mt.recall, `${m.recall.toFixed(2)}%`, mt.recallDef, `+0.40 ${t().performance.ppUnit} ${o.exp1Delta}`)}
+              ${renderMetricCell(mt.mAP50, `${m.mAP50.toFixed(2)}%`, mt.mAP50Def, `+1.61 ${t().performance.ppUnit} ${o.exp1Delta}`)}
+              ${renderMetricCell(mt.mAP50_95, `${m.mAP50_95.toFixed(2)}%`, mt.mAP50_95Def, `+1.22 ${t().performance.ppUnit} ${o.exp1Delta}`)}
+            </div>
+          </section>
+
+          <section role="note" aria-label="Known model limitation" class="bg-warning-tint border border-warning/30 border-s-4 border-s-warning rounded-lg p-5 flex items-start gap-3.5">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-warning shrink-0 mt-0.5"></i>
+            <div class="space-y-1">
+              <div class="font-display font-semibold text-[15px] text-navy">${o.knownLimitationTitle}</div>
+              <p class="text-[14px] text-ink leading-relaxed">
+                <code class="font-mono text-[13px] bg-white/80 px-1.5 py-0.5 rounded border border-warning/25 text-navy">no_goggle</code>
+                ${o.knownLimitationBody}
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="recent-analyses-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+              <h2 id="recent-analyses-heading" class="font-display font-semibold text-[18px] text-navy">${o.recentAnalyses}</h2>
+              ${isLoaded && recent.length > 0
+                ? `<button type="button" data-nav="history" class="text-[13px] font-medium text-info hover:underline">${o.viewAllHistory}</button>`
+                : `<span class="text-[12px] text-muted">${isLoaded ? o.backendConnectedCount : o.backendNotConnected}</span>`}
+            </div>
+            ${recent.length > 0 ? `
+              <div class="divide-y divide-hairline">
+                ${recent.map(rec => `
+                  <div class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-canvas/50">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${resolveMediaUrl(rec.media?.originalUrl)}" alt="" class="w-12 h-10 object-cover rounded border border-hairline bg-viewport shrink-0" />
+                      <div class="min-w-0">
+                        <div class="font-mono text-[13px] font-medium text-navy truncate">${escapeHtml(rec.source?.fileName)}</div>
+                        <div class="text-[12px] text-muted">${formatDate(rec.createdAt)} · <span class="tabular-nums">${rec.detections?.length ?? 0} ${o.objectsCount}</span></div>
+                      </div>
+                    </div>
+                    <button type="button" data-open-history="${rec.analysisId}" class="h-8 px-3 rounded-md border border-hairline bg-surface text-ink text-[12px] font-medium hover:bg-canvas shrink-0">
+                      ${o.openResult}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="py-12 px-6 text-center flex flex-col items-center justify-center">
+                <div class="w-11 h-11 rounded-lg bg-canvas border border-hairline flex items-center justify-center text-muted mb-3">
+                  <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-semibold text-[16px] text-navy">${o.noAnalysesYet}</h3>
+                <p class="text-[14px] text-muted mt-1 max-w-md">${o.noAnalysesDesc}</p>
+                <button type="button" data-nav="analyze" class="mt-4 h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E]">
+                  ${o.analyzeBtn}
+                </button>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderMetricCell(label, value, tooltipText, subtext) {
+      return `
+        <div class="px-6 py-5">
+          <div class="flex items-center gap-1.5 text-[13px] text-muted">
+            <span>${label}</span>
+            <button type="button" class="tooltip-trigger text-muted hover:text-navy inline-flex items-center" aria-label="${label}">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i>
+              <span class="tooltip-content text-start font-normal">${tooltipText}</span>
+            </button>
+          </div>
+          <div class="font-display font-bold text-[28px] text-navy tabular-nums mt-1 leading-tight">${value}</div>
+          ${subtext ? `<div class="text-[12px] text-success font-medium tabular-nums mt-1">${subtext}</div>` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 2: ANALYZE MEDIA
+    // -------------------------------------------------------------------------
+    function renderAnalyzeScreen() {
+      const a = t().analyze;
+      const u = state.upload;
+      const canRun = Boolean(u.file) && !u.error && u.phase !== 'uploading' && u.phase !== 'running';
+      const base = getEffectiveApiBase();
+
+      return `
+        <div class="max-w-[1160px] mx-auto space-y-6">
+          <div>
+            <h1 class="font-display font-bold text-[26px] text-navy leading-tight">${a.title}</h1>
+            <p class="text-[14px] text-muted mt-1">${a.subtitle}</p>
+          </div>
+
+          <section class="bg-surface border border-hairline rounded-lg p-6 space-y-5">
+            <div id="file-dropzone" tabindex="0" role="button" aria-label="${a.dropTitle}" class="border-2 border-dashed border-hairline hover:border-info rounded-lg bg-canvas/50 p-8 text-center transition-colors cursor-pointer">
+              <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" />
+              <div class="w-12 h-12 rounded-lg bg-surface border border-hairline flex items-center justify-center text-info mx-auto mb-3">
+                <i data-lucide="cloud-upload" class="w-6 h-6"></i>
+              </div>
+              <h2 class="font-display font-semibold text-[17px] text-navy">${a.dropTitle}</h2>
+              <p class="text-[14px] text-muted mt-1">${a.dropDesc}</p>
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-3 text-[12px] text-muted">
+                <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-ink font-medium">${a.supportedTypes}</span>
+                <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-muted">${a.videoNote}</span>
+              </div>
+            </div>
+
+            ${u.error ? `
+              <div role="alert" class="bg-danger-tint border border-danger/30 border-s-4 border-s-danger rounded-lg p-4 flex items-center gap-3 text-[14px] text-danger">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
+                <span>${escapeHtml(u.error)}</span>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+              <div class="lg:col-span-6 border border-hairline rounded-lg p-5 bg-canvas/40 flex flex-col justify-between">
+                <div class="text-[13px] font-semibold text-navy mb-3">${a.selectedFile}</div>
+                ${u.file ? `
+                  <div class="flex items-start gap-4">
+                    <img src="${u.previewUrl}" alt="Preview" class="w-28 h-24 object-cover rounded-md border border-hairline bg-viewport shrink-0" />
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <div class="font-mono text-[13px] text-navy font-medium truncate" title="${escapeHtml(u.file.name)}">${escapeHtml(u.file.name)}</div>
+                      <div class="text-[12px] text-muted">${escapeHtml(u.file.type || 'image')} · <span class="tabular-nums">${formatFileSize(u.file.size)}</span></div>
+                      <div class="text-[12px] text-muted pt-1">${a.readyNote}</div>
+                      <div class="flex items-center gap-2 pt-2">
+                        <button type="button" id="replace-file-btn" class="h-8 px-3 rounded-md border border-hairline bg-surface text-ink text-[12px] font-medium hover:bg-canvas">${a.replace}</button>
+                        <button type="button" id="remove-file-btn" class="h-8 px-3 rounded-md border border-hairline bg-surface text-danger text-[12px] font-medium hover:bg-danger-tint">${a.remove}</button>
+                      </div>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="py-6 text-center text-[13px] text-muted">${a.noFileSelected}</div>
+                `}
+              </div>
+
+              <div class="lg:col-span-6 border border-hairline rounded-lg p-5 space-y-4">
+                <div class="text-[13px] font-semibold text-navy">${a.detectionOptions}</div>
+                <div>
+                  <div class="flex items-center justify-between text-[13px] mb-1.5">
+                    <label for="upload-threshold-slider" class="text-ink font-medium">${a.confThreshold}</label>
+                    <span id="upload-threshold-val" class="font-mono text-[13px] font-medium text-navy tabular-nums bg-canvas px-2 py-0.5 rounded border border-hairline">${u.threshold.toFixed(2)}</span>
+                  </div>
+                  <input id="upload-threshold-slider" type="range" min="0.05" max="0.95" step="0.01" value="${u.threshold}" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-muted mt-1 tabular-nums">
+                    <span>0.05</span>
+                    <span>${a.defaultVal}</span>
+                    <span>0.95</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <label class="flex items-center gap-2 text-[13px] text-ink cursor-pointer">
+                    <input id="opt-boxes" type="checkbox" ${u.showBoxes ? 'checked' : ''} class="w-4 h-4 accent-navy rounded" />
+                    <span>${a.showBoxes}</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-[13px] text-ink cursor-pointer">
+                    <input id="opt-labels" type="checkbox" ${u.showLabels ? 'checked' : ''} class="w-4 h-4 accent-navy rounded" />
+                    <span>${a.showLabels}</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-[13px] text-ink cursor-pointer">
+                    <input id="opt-conf" type="checkbox" ${u.showConfidence ? 'checked' : ''} class="w-4 h-4 accent-navy rounded" />
+                    <span>${a.showConf}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-hairline">
+              <div class="text-[12px] text-muted">
+                ${base
+                  ? `${a.endpointLabel} <span class="font-mono text-ink" dir="ltr">${escapeHtml(base)}/api/detections/image</span>`
+                  : a.noEndpointNote}
+              </div>
+              <button type="button" id="run-detection-btn" ${canRun ? '' : 'disabled'} class="h-10 px-5 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="scan-search" class="w-4 h-4"></i>
+                <span>${a.runBtn}</span>
+              </button>
+            </div>
+
+            ${renderUploadPhaseBanner()}
+          </section>
+
+          <section aria-labelledby="demo-preview-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-canvas/50">
+              <div>
+                <h2 id="demo-preview-heading" class="font-display font-semibold text-[17px] text-navy">${a.demoHeading}</h2>
+                <p class="text-[13px] text-muted mt-0.5">${a.demoSub}</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded border border-info/30 bg-info-tint text-info self-start sm:self-auto">
+                ${a.demoBadge}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-hairline">
+              ${[
+                { key: 'sceneA', title: a.sceneATitle, desc: a.sceneADesc },
+                { key: 'sceneB', title: a.sceneBTitle, desc: a.sceneBDesc }
+              ].map(sc => `
+                <div class="p-5 flex flex-col sm:flex-row gap-4 items-start">
+                  <img src="${renderDemoSceneDataUrl(sc.key)}" alt="${sc.title}" class="w-full sm:w-40 h-28 object-cover rounded-md border border-hairline bg-viewport shrink-0" />
+                  <div class="flex-1 min-w-0 space-y-2">
+                    <div class="font-display font-semibold text-[15px] text-navy">${sc.title}</div>
+                    <p class="text-[13px] text-muted leading-snug">${sc.desc}</p>
+                    <div class="pt-1">
+                      <button type="button" data-open-demo="${sc.key}" class="h-9 px-3.5 rounded-lg border border-hairline bg-surface text-ink text-[13px] font-medium hover:bg-canvas inline-flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4 text-info"></i>
+                        <span>${a.inspectDemo}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderUploadPhaseBanner() {
+      const a = t().analyze;
+      const p = state.upload.phase;
+      if (p === 'idle') return '';
+
+      if (p === 'uploading' || p === 'running' || p === 'rendering') {
+        const steps = [
+          { key: 'uploading', label: a.step1 },
+          { key: 'running', label: a.step2 },
+          { key: 'rendering', label: a.step3 }
+        ];
+        const activeIdx = steps.findIndex(s => s.key === p);
+        return `
+          <div class="border border-info/30 bg-info-tint rounded-lg p-4 space-y-2">
+            <div class="flex items-center gap-2 text-[14px] font-medium text-navy">
+              <i data-lucide="loader-2" class="w-4 h-4 text-info animate-spin"></i>
+              <span>${a.processing}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-[12px]">
+              ${steps.map((s, i) => `
+                <span class="${i <= activeIdx ? 'text-navy font-medium' : 'text-muted'}">${s.label}</span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (p === 'unavailable') {
+        return `
+          <div role="alert" class="border border-warning/40 border-s-4 border-s-warning bg-warning-tint rounded-lg p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <i data-lucide="server-off" class="w-5 h-5 text-warning shrink-0 mt-0.5"></i>
+              <div class="space-y-1">
+                <div class="font-display font-semibold text-[15px] text-navy">${a.unavailableTitle}</div>
+                <p class="text-[14px] text-ink leading-relaxed">${a.unavailableDesc}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 ps-8">
+              <button type="button" data-nav="settings" class="h-9 px-3.5 rounded-lg bg-navy text-white text-[13px] font-medium hover:bg-[#223B4E]">
+                ${a.configSettingsBtn}
+              </button>
+              <button type="button" data-open-demo="sceneA" class="h-9 px-3.5 rounded-lg border border-hairline bg-surface text-ink text-[13px] font-medium hover:bg-canvas">
+                ${a.inspectDemoBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (p === 'error') {
+        return `
+          <div role="alert" class="border border-danger/35 border-s-4 border-s-danger bg-danger-tint rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 text-[14px] text-danger">
+              <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+              <span>${escapeHtml(state.upload.phaseError || 'Detection failed.')}</span>
+            </div>
+            <button type="button" id="retry-detection-btn" class="h-9 px-3.5 rounded-lg border border-danger/40 bg-surface text-danger text-[13px] font-medium hover:bg-danger-tint shrink-0">
+              ${a.retry}
+            </button>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 3: DETECTION RESULTS / MONITORING VIEWER
+    // -------------------------------------------------------------------------
+    function getFilteredDetections() {
+      if (!state.currentAnalysis) return [];
+      const v = state.viewer;
+      return state.currentAnalysis.detections.filter(d => {
+        if (d.confidence < v.displayThreshold) return false;
+        const meta = CLASS_MAP[d.className];
+        if (v.groupFilter !== 'all' && (!meta || meta.group !== v.groupFilter)) return false;
+        if (v.classFilter && d.className !== v.classFilter) return false;
+        return true;
+      });
+    }
+
+    function renderResultsScreen() {
+      const r = t().results;
+      if (!state.currentAnalysis) {
+        return `
+          <div class="max-w-lg mx-auto my-16 bg-surface border border-hairline rounded-lg p-8 text-center space-y-3">
+            <i data-lucide="scan-search" class="w-8 h-8 text-muted mx-auto"></i>
+            <h1 class="font-display font-semibold text-[18px] text-navy">${r.noActiveTitle}</h1>
+            <p class="text-[14px] text-muted">${r.noActiveDesc}</p>
+            <div class="pt-2 flex justify-center gap-3">
+              <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium">${t().overview.analyzeBtn}</button>
+              <button type="button" data-open-demo="sceneA" class="h-10 px-4 rounded-lg border border-hairline bg-surface text-ink text-[14px] font-medium">${t().overview.openDemo}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const a = state.currentAnalysis;
+      const v = state.viewer;
+      const filtered = getFilteredDetections();
+
+      return `
+        <div class="max-w-[1440px] mx-auto space-y-6">
+          <!-- Results Header -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="font-display font-bold text-[24px] text-navy leading-tight">${r.title}</h1>
+                ${a.isDemo
+                  ? `<span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-0.5 rounded border border-info/30 bg-info-tint text-info">${r.demoBadge}</span>`
+                  : `<span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-0.5 rounded border border-success/30 bg-success-tint text-success">${r.completedBadge}</span>`}
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+                <span>${r.sourceLabel} <code class="font-mono text-ink" dir="ltr">${escapeHtml(a.source.fileName)}</code></span>
+                <span>${r.thresholdLabel} <span class="font-mono text-ink tabular-nums">${a.settings.confidenceThreshold.toFixed(2)}</span></span>
+                ${a.model?.inferenceTimeMs ? `<span>${r.timeLabel} <span class="font-mono text-ink tabular-nums">${a.model.inferenceTimeMs} ms</span></span>` : ''}
+                <span>${r.modelLabel} <span class="text-ink">${r.modelVal}</span></span>
+              </div>
+            </div>
+            <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg border border-hairline bg-surface text-ink text-[14px] font-medium hover:bg-canvas inline-flex items-center justify-center gap-2 self-start md:self-auto shrink-0">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>${r.analyzeAnother}</span>
+            </button>
+          </div>
+
+          <!-- 12-Column Workbench -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- 8-Column Dark Viewer -->
+            <section aria-label="Detection media viewer" class="xl:col-span-8 bg-surface border border-hairline rounded-lg overflow-hidden flex flex-col">
+              <div class="px-4 py-2.5 border-b border-hairline bg-surface flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex rounded-md border border-hairline bg-canvas p-0.5" role="group">
+                  <button type="button" data-view-mode="annotated" class="px-3 py-1 rounded text-[12px] font-medium ${v.viewMode === 'annotated' ? 'bg-surface text-navy shadow-sm' : 'text-muted hover:text-ink'}">
+                    ${r.annotated}
+                  </button>
+                  <button type="button" data-view-mode="original" class="px-3 py-1 rounded text-[12px] font-medium ${v.viewMode === 'original' ? 'bg-surface text-navy shadow-sm' : 'text-muted hover:text-ink'}">
+                    ${r.original}
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1.5" dir="ltr">
+                  <button type="button" id="zoom-out-btn" class="h-8 w-8 rounded border border-hairline bg-surface text-ink hover:bg-canvas flex items-center justify-center" aria-label="Zoom out">
+                    <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                  </button>
+                  <span id="zoom-readout" class="text-[12px] font-mono tabular-nums text-ink w-12 text-center">${Math.round(v.zoom * 100)}%</span>
+                  <button type="button" id="zoom-in-btn" class="h-8 w-8 rounded border border-hairline bg-surface text-ink hover:bg-canvas flex items-center justify-center" aria-label="Zoom in">
+                    <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" id="zoom-fit-btn" class="h-8 px-2.5 rounded border border-hairline bg-surface text-ink text-[12px] font-medium hover:bg-canvas">
+                    ${r.fit}
+                  </button>
+                  <button type="button" id="fullscreen-btn" class="h-8 w-8 rounded border border-hairline bg-surface text-ink hover:bg-canvas flex items-center justify-center" aria-label="Toggle fullscreen">
+                    <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" id="export-snapshot-btn" class="h-8 px-2.5 rounded border border-hairline bg-surface text-ink text-[12px] font-medium hover:bg-canvas inline-flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">${r.exportPng}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dark Viewport Stage (always LTR internally so normalized image coordinates match 1:1) -->
+              <div id="viewer-stage-container" dir="ltr" class="bg-viewport relative overflow-auto min-h-[340px] sm:min-h-[480px] max-h-[640px] flex items-center justify-center p-4">
+                <div id="viewer-zoom-wrapper" style="transform: scale(${v.zoom}); transform-origin: center center; transition: transform 0.12s ease;" class="relative inline-block">
+                  <img id="viewer-base-img" src="${resolveMediaUrl(a.media.originalUrl)}" crossorigin="anonymous" alt="Analyzed construction scene" class="block max-w-full h-auto select-none rounded-sm" />
+                  <svg id="bbox-svg-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" class="absolute inset-0 w-full h-full ${v.viewMode === 'original' || !v.showBoxes ? 'hidden' : ''}">
+                    ${filtered.map(d => renderSvgBox(d, v)).join('')}
+                  </svg>
+                  <div id="bbox-labels-layer" class="absolute inset-0 pointer-events-none ${v.viewMode === 'original' || !v.showBoxes || !v.showLabels ? 'hidden' : ''}">
+                    ${filtered.map(d => renderHtmlBoxLabel(d, v)).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-4 py-2.5 border-t border-hairline bg-canvas/50 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                <div class="flex flex-wrap items-center gap-4">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-success"></span>${r.legendPPE}</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-warning"></span>${r.legendViolation}</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-info"></span>${r.legendSite}</span>
+                </div>
+                <span>${r.clickHint}</span>
+              </div>
+            </section>
+
+            <!-- 4-Column Detection Insights Panel -->
+            <aside aria-label="Detection insights" class="xl:col-span-4 bg-surface border border-hairline rounded-lg divide-y divide-hairline">
+              <div id="results-summary-panel" class="p-4 space-y-3">
+                ${renderResultsSummaryInner(filtered)}
+              </div>
+
+              <div class="p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-display font-semibold text-[14px] text-navy">${r.displayControls}</h2>
+                  <button type="button" id="reset-filters-btn" class="text-[12px] font-medium text-info hover:underline ${(v.groupFilter !== 'all' || v.classFilter || v.displayThreshold !== a.settings.confidenceThreshold) ? '' : 'hidden'}">${r.resetFilters}</button>
+                </div>
+
+                <div class="flex flex-wrap gap-3 text-[12px]">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="viewer-toggle-boxes" ${v.showBoxes ? 'checked' : ''} class="accent-navy" />
+                    <span>${r.boxes}</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="viewer-toggle-labels" ${v.showLabels ? 'checked' : ''} class="accent-navy" />
+                    <span>${r.labels}</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="viewer-toggle-conf" ${v.showConfidence ? 'checked' : ''} class="accent-navy" />
+                    <span>${r.confidence}</span>
+                  </label>
+                </div>
+
+                <div class="pt-1">
+                  <div class="flex items-center justify-between text-[12px] mb-1">
+                    <label for="viewer-threshold-slider" class="text-ink font-medium">${r.displayConfFilter}</label>
+                    <span id="viewer-threshold-val" class="font-mono text-navy tabular-nums">${v.displayThreshold.toFixed(2)}</span>
+                  </div>
+                  <input id="viewer-threshold-slider" type="range" min="0.05" max="0.95" step="0.01" value="${v.displayThreshold}" class="w-full" />
+                  <p class="text-[11px] text-muted mt-1 leading-snug">${r.displayConfNote}</p>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${[
+                    { id: 'all', label: r.filterAll },
+                    { id: 'ppe', label: r.filterPPE },
+                    { id: 'violation', label: r.filterViolations },
+                    { id: 'site', label: r.filterSite }
+                  ].map(g => `
+                    <button type="button" data-group-filter="${g.id}" class="px-2.5 py-1 rounded text-[12px] font-medium border ${v.groupFilter === g.id ? 'bg-navy text-white border-navy' : 'bg-surface text-ink border-hairline hover:bg-canvas'}">
+                      ${g.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div id="results-class-list" class="p-4 space-y-4 max-h-[380px] overflow-y-auto">
+                ${renderResultsClassListInner()}
+              </div>
+            </aside>
+          </div>
+
+          <div id="results-table-section">
+            ${renderResultsTableInner(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultsSummaryInner(filtered) {
+      const r = t().results;
+      const summary = computeSummary(filtered);
+      return `
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-semibold text-[15px] text-navy">${r.summaryTitle}</h2>
+          <span class="text-[12px] text-muted tabular-nums">${summary.total} ${r.visibleCount}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[13px]">
+          <div class="px-3 py-2 rounded border border-hairline bg-canvas/50 flex items-center justify-between">
+            <span class="text-muted">${r.ppeLabel}</span>
+            <span class="font-display font-bold text-success tabular-nums">${summary.ppe}</span>
+          </div>
+          <div class="px-3 py-2 rounded border border-hairline bg-canvas/50 flex items-center justify-between">
+            <span class="text-muted">${r.violationLabel}</span>
+            <span class="font-display font-bold text-warning tabular-nums">${summary.violation}</span>
+          </div>
+          <div class="px-3 py-2 rounded border border-hairline bg-canvas/50 flex items-center justify-between">
+            <span class="text-muted">${r.personLabel}</span>
+            <span class="font-display font-bold text-info tabular-nums">${summary.person}</span>
+          </div>
+          <div class="px-3 py-2 rounded border border-hairline bg-canvas/50 flex items-center justify-between">
+            <span class="text-muted">${r.siteLabel}</span>
+            <span class="font-display font-bold text-info tabular-nums">${summary.site}</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-muted leading-snug">${r.summaryNote}</p>
+      `;
+    }
+
+    function renderResultsClassListInner() {
+      const a = state.currentAnalysis;
+      const v = state.viewer;
+      const classCounts = {};
+      a.detections.forEach(d => {
+        if (d.confidence >= v.displayThreshold) {
+          classCounts[d.className] = (classCounts[d.className] || 0) + 1;
+        }
+      });
+
+      return ['ppe', 'violation', 'site'].map(groupKey => {
+        const gm = getGroupMeta(groupKey);
+        const classes = CLASS_DEFINITIONS.filter(c => c.group === groupKey);
+        return `
+          <div>
+            <div class="flex items-center gap-1.5 text-[12px] font-semibold text-navy mb-1.5">
+              <i data-lucide="${gm.icon}" class="w-3.5 h-3.5" style="color:${gm.color}"></i>
+              <span>${gm.name}</span>
+            </div>
+            <div class="divide-y divide-hairline border border-hairline rounded-md overflow-hidden">
+              ${classes.map(c => {
+                const cm = getClassMeta(c.className);
+                const count = classCounts[c.className] || 0;
+                const isSelected = v.classFilter === c.className;
+                return `
+                  <button type="button" data-class-filter="${c.className}" class="w-full px-3 py-1.5 flex items-center justify-between text-start text-[12px] transition-colors ${isSelected ? 'bg-info-tint' : 'bg-surface hover:bg-canvas'}">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${gm.color}"></span>
+                      <span class="text-ink font-medium truncate">${cm.label}</span>
+                      <code class="font-mono text-[11px] text-muted" dir="ltr">${c.className}</code>
+                    </span>
+                    <span class="font-mono tabular-nums text-[12px] px-1.5 py-0.5 rounded ${count > 0 ? 'bg-canvas text-navy font-semibold' : 'text-muted'}">${count}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderResultsTableInner(filtered) {
+      const r = t().results;
+      const v = state.viewer;
+      if (filtered.length === 0) {
+        return `
+          <section class="bg-surface border border-hairline rounded-lg p-10 text-center space-y-2">
+            <i data-lucide="search-x" class="w-7 h-7 text-muted mx-auto"></i>
+            <h2 class="font-display font-semibold text-[17px] text-navy">${r.noDetectionsTitle}</h2>
+            <p class="text-[14px] text-muted max-w-md mx-auto">${r.noDetectionsDesc}</p>
+            <div class="pt-2">
+              <button type="button" id="reset-filters-empty-btn" class="h-9 px-4 rounded-lg border border-hairline bg-surface text-ink text-[13px] font-medium hover:bg-canvas">
+                ${r.resetDisplayFilters}
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const sortedRows = [...filtered].sort((x, y) => {
+        if (v.sortBy === 'className') {
+          return v.sortDir === 'asc' ? x.className.localeCompare(y.className) : y.className.localeCompare(x.className);
+        }
+        return v.sortDir === 'asc' ? x.confidence - y.confidence : y.confidence - x.confidence;
+      });
+
+      return `
+        <section aria-labelledby="detection-table-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-hairline flex flex-wrap items-center justify-between gap-2">
+            <h2 id="detection-table-heading" class="font-display font-semibold text-[16px] text-navy">${r.detectedObjectsTitle} (${sortedRows.length})</h2>
+            <div class="flex items-center gap-2 text-[12px] text-muted">
+              <span>${r.sortBy}</span>
+              <button type="button" data-sort-table="confidence" class="px-2 py-1 rounded border border-hairline ${v.sortBy === 'confidence' ? 'bg-navy text-white border-navy' : 'bg-surface text-ink'}">
+                ${r.sortConf} ${v.sortBy === 'confidence' ? (v.sortDir === 'desc' ? '↓' : '↑') : ''}
+              </button>
+              <button type="button" data-sort-table="className" class="px-2 py-1 rounded border border-hairline ${v.sortBy === 'className' ? 'bg-navy text-white border-navy' : 'bg-surface text-ink'}">
+                ${r.sortClass} ${v.sortBy === 'className' ? (v.sortDir === 'asc' ? '↑' : '↓') : ''}
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="data-table w-full text-start border-collapse">
+              <thead>
+                <tr class="border-b border-hairline bg-canvas/60 text-[12px] font-medium text-muted">
+                  <th class="py-2.5 px-4 text-start">${r.colPreview}</th>
+                  <th class="py-2.5 px-4 text-start">${r.colClass}</th>
+                  <th class="py-2.5 px-4 text-start">${r.colConf}</th>
+                  <th class="py-2.5 px-4 text-start">${r.colGroup}</th>
+                  <th class="py-2.5 px-4 text-start hidden md:table-cell">${r.colBBox}</th>
+                  <th class="py-2.5 px-4 text-end">${r.colAction}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline text-[13px]">
+                ${sortedRows.map(d => {
+                  const cMeta = getClassMeta(d.className);
+                  const gMeta = getGroupMeta(cMeta.group);
+                  const isSel = v.selectedDetectionId === d.id;
+                  const b = d.boundingBox;
+                  return `
+                    <tr data-select-detection="${d.id}" class="cursor-pointer transition-colors ${isSel ? 'bg-info-tint/70' : 'hover:bg-canvas/70'}">
+                      <td class="py-2.5 px-4">
+                        <canvas data-crop-id="${d.id}" width="52" height="38" class="rounded border border-hairline bg-viewport block"></canvas>
+                      </td>
+                      <td class="py-2.5 px-4">
+                        <div class="font-medium text-navy">${cMeta.label}</div>
+                        <code class="font-mono text-[12px] text-muted" dir="ltr">${d.className}</code>
+                      </td>
+                      <td class="py-2.5 px-4 font-mono tabular-nums font-medium text-navy">${(d.confidence * 100).toFixed(1)}%</td>
+                      <td class="py-2.5 px-4">
+                        <span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2 py-0.5 rounded" style="background:${gMeta.tint}; color:${gMeta.color}">
+                          <i data-lucide="${gMeta.icon}" class="w-3.5 h-3.5"></i>
+                          <span>${gMeta.shortLabel}</span>
+                        </span>
+                      </td>
+                      <td class="py-2.5 px-4 hidden md:table-cell font-mono text-[12px] text-muted tabular-nums" dir="ltr">
+                        ${b.x.toFixed(2)}, ${b.y.toFixed(2)}, ${b.width.toFixed(2)}, ${b.height.toFixed(2)}
+                      </td>
+                      <td class="py-2.5 px-4 text-end">
+                        <button type="button" data-select-detection="${d.id}" class="text-[12px] font-medium text-info hover:underline">
+                          ${r.viewDetails}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSvgBox(d, v) {
+      const cMeta = CLASS_MAP[d.className] || { group: 'site' };
+      const gColor = GROUP_COLORS[cMeta.group].color;
+      const isSelected = v.selectedDetectionId === d.id;
+      const b = d.boundingBox;
+      return `
+        <rect
+          data-box-id="${d.id}"
+          x="${b.x * 1000}" y="${b.y * 1000}" width="${b.width * 1000}" height="${b.height * 1000}"
+          fill="${isSelected ? gColor : 'transparent'}"
+          fill-opacity="${isSelected ? '0.18' : '0'}"
+          stroke="${gColor}"
+          stroke-width="${isSelected ? '4.5' : '2.8'}"
+          vector-effect="non-scaling-stroke"
+          class="cursor-pointer transition-opacity hover:opacity-90"
+        />
+      `;
+    }
+
+    function renderHtmlBoxLabel(d, v) {
+      const cMeta = getClassMeta(d.className);
+      const gColor = GROUP_COLORS[cMeta.group].color;
+      const b = d.boundingBox;
+      const confText = v.showConfidence ? ` ${Math.round(d.confidence * 100)}%` : '';
+      const displayName = state.lang === 'ar' ? cMeta.label : d.className;
+      return `
+        <div style="left:${Math.min(92, b.x * 100)}%; top:${Math.max(0, b.y * 100 - 3.6)}%; background:${gColor};"
+          class="absolute px-1.5 py-0.5 rounded-sm text-[11px] font-mono font-medium text-white leading-none whitespace-nowrap shadow-sm">
+          ${escapeHtml(displayName)}${confText}
+        </div>
+      `;
+    }
+
+    function populateDetectionCrops() {
+      if (!state.currentAnalysis) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (!img.naturalWidth) return;
+        document.querySelectorAll('canvas[data-crop-id]').forEach(canvas => {
+          const detId = canvas.getAttribute('data-crop-id');
+          const det = state.currentAnalysis.detections.find(d => d.id === detId);
+          if (!det) return;
+          drawCroppedRegion(canvas, img, det.boundingBox);
+        });
+      };
+      img.src = resolveMediaUrl(state.currentAnalysis.media.originalUrl);
+    }
+
+    function drawCroppedRegion(canvas, img, bbox) {
+      const ctx = canvas.getContext('2d');
+      const sx = Math.max(0, bbox.x * img.naturalWidth);
+      const sy = Math.max(0, bbox.y * img.naturalHeight);
+      const sw = Math.max(8, bbox.width * img.naturalWidth);
+      const sh = Math.max(8, bbox.height * img.naturalHeight);
+      ctx.fillStyle = '#121F2A';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const scale = Math.min(canvas.width / sw, canvas.height / sh);
+      const dw = sw * scale;
+      const dh = sh * scale;
+      const dx = (canvas.width - dw) / 2;
+      const dy = (canvas.height - dh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+
+    // -------------------------------------------------------------------------
+    // DETECTION DETAILS DRAWER
+    // -------------------------------------------------------------------------
+    function openDetailsDrawer(detId) {
+      if (!state.currentAnalysis) return;
+      const det = state.currentAnalysis.detections.find(d => d.id === detId);
+      if (!det) return;
+
+      state.drawerOpenDetId = detId;
+      state.viewer.selectedDetectionId = detId;
+
+      document.querySelectorAll('#bbox-svg-overlay rect[data-box-id]').forEach(rect => {
+        const boxId = rect.getAttribute('data-box-id');
+        const isSel = boxId === detId;
+        const dObj = state.currentAnalysis.detections.find(x => x.id === boxId);
+        if (!dObj) return;
+        const gColor = GROUP_COLORS[(CLASS_MAP[dObj.className] || { group: 'site' }).group].color;
+        rect.setAttribute('fill', isSel ? gColor : 'transparent');
+        rect.setAttribute('fill-opacity', isSel ? '0.18' : '0');
+        rect.setAttribute('stroke-width', isSel ? '4.5' : '2.8');
+      });
+
+      document.querySelectorAll('tr[data-select-detection]').forEach(row => {
+        const isSel = row.getAttribute('data-select-detection') === detId;
+        row.classList.toggle('bg-info-tint/70', isSel);
+      });
+
+      const dw = t().drawer;
+      const cMeta = getClassMeta(det.className);
+      const gMeta = getGroupMeta(cMeta.group);
+      const b = det.boundingBox;
+
+      document.getElementById('drawer-title').textContent = dw.title;
+      document.getElementById('drawer-footer-close').textContent = dw.close;
+
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = `
+        <div class="bg-viewport rounded-lg border border-hairline p-3 flex items-center justify-center">
+          <canvas id="drawer-crop-canvas" width="320" height="200" class="max-w-full h-auto rounded"></canvas>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-display font-semibold text-[18px] text-navy">${cMeta.label}</div>
+              <code class="font-mono text-[13px] text-muted" dir="ltr">${det.className}</code>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-0.5 rounded" style="background:${gMeta.tint}; color:${gMeta.color}">
+              <i data-lucide="${gMeta.icon}" class="w-3.5 h-3.5"></i>
+              <span>${gMeta.shortLabel}</span>
+            </span>
+          </div>
+          <div class="text-[13px] text-muted">${cMeta.description}</div>
+        </div>
+
+        <div class="border border-hairline rounded-lg divide-y divide-hairline text-[13px]">
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-muted">${dw.confidence}</span>
+            <span class="font-mono font-semibold text-navy tabular-nums">${(det.confidence * 100).toFixed(1)}%</span>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-muted">${dw.classId}</span>
+            <span class="font-mono text-navy tabular-nums">${cMeta.id}</span>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-muted shrink-0">${dw.source}</span>
+            <code class="font-mono text-[12px] text-navy truncate" dir="ltr">${escapeHtml(state.currentAnalysis.source.fileName)}</code>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-muted shrink-0">${dw.bbox}</span>
+            <code class="font-mono text-[12px] text-navy tabular-nums" dir="ltr">x:${b.x.toFixed(2)} y:${b.y.toFixed(2)} w:${b.width.toFixed(2)} h:${b.height.toFixed(2)}</code>
+          </div>
+        </div>
+
+        <div class="bg-canvas border border-hairline rounded-lg p-4 space-y-1.5">
+          <div class="text-[12px] font-semibold text-navy">${dw.modelClassification}</div>
+          <p class="text-[13px] text-ink leading-relaxed">
+            ${dw.classificationDescPre} <code class="font-mono text-navy" dir="ltr">${det.className}</code> (${cMeta.label}). ${dw.classificationDescPost}
+          </p>
+          <p class="text-[12px] text-muted leading-relaxed pt-1">${dw.independentNote}</p>
+        </div>
+      `;
+
+      lucide.createIcons();
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const c = document.getElementById('drawer-crop-canvas');
+        if (c && img.naturalWidth) drawCroppedRegion(c, img, det.boundingBox);
+      };
+      img.src = resolveMediaUrl(state.currentAnalysis.media.originalUrl);
+
+      document.getElementById('details-drawer-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('details-drawer');
+      drawer.classList.remove('translate-y-full', 'md:translate-x-full', 'md:-translate-x-full');
+    }
+
+    function closeDetailsDrawer() {
+      state.drawerOpenDetId = null;
+      document.getElementById('details-drawer-backdrop').classList.add('hidden');
+      const drawer = document.getElementById('details-drawer');
+      drawer.classList.add('translate-y-full', state.lang === 'ar' ? 'md:-translate-x-full' : 'md:translate-x-full');
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 4: MODEL PERFORMANCE
+    // -------------------------------------------------------------------------
+    function renderPerformanceScreen() {
+      const p = t().performance;
+      const mt = t().metrics;
+      const e1 = MODEL_DATA.experiments.exp1.metrics;
+      const e2 = MODEL_DATA.experiments.exp2.metrics;
+      const selMetric = state.performance.selectedMetric;
+
+      const metricRows = MODEL_DATA.classWiseReported.filter(r => r.metric === selMetric);
+      const comparisonRows = [
+        { label: mt.precision, short: 'Precision', e1: e1.precision, e2: e2.precision },
+        { label: mt.recall, short: 'Recall', e1: e1.recall, e2: e2.recall },
+        { label: 'mAP50', short: 'mAP50', e1: e1.mAP50, e2: e2.mAP50 },
+        { label: 'mAP50-95', short: 'mAP50-95', e1: e1.mAP50_95, e2: e2.mAP50_95 }
+      ];
+
+      return `
+        <div class="max-w-[1280px] mx-auto space-y-6">
+          <div>
+            <h1 class="font-display font-bold text-[26px] text-navy leading-tight">${p.title}</h1>
+            <p class="text-[14px] text-ink mt-1">${p.subtitle}</p>
+            <p class="text-[12px] text-muted mt-0.5 tabular-nums">${p.datasetLine}</p>
+          </div>
+
+          <section aria-label="Experiment 2 validation metrics" class="bg-surface border border-hairline rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x rtl:divide-x-reverse divide-hairline">
+            ${renderMetricCell(mt.precision, '84.90%', mt.precisionDef, p.exp2Sub)}
+            ${renderMetricCell(mt.recall, '65.90%', mt.recallDef, p.exp2Sub)}
+            ${renderMetricCell(mt.mAP50, '73.40%', mt.mAP50Def, p.exp2Sub)}
+            ${renderMetricCell(mt.mAP50_95, '51.20%', mt.mAP50_95Def, p.exp2Sub)}
+          </section>
+
+          <section aria-labelledby="exp-comp-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="exp-comp-heading" class="font-display font-semibold text-[18px] text-navy">${p.expCompTitle}</h2>
+                <p class="text-[13px] text-muted mt-0.5">${p.expCompSub}</p>
+              </div>
+              <div class="flex items-center gap-4 text-[12px]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#8FA3B3]"></span>${p.e1Label}</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-navy"></span>${p.e2Label}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-hairline">
+              <div class="lg:col-span-7 p-6" dir="ltr">
+                ${renderExperimentComparisonSvg(comparisonRows)}
+                <p class="text-[13px] text-ink mt-4 pt-3 border-t border-hairline" dir="${state.lang === 'ar' ? 'rtl' : 'ltr'}">
+                  ${p.expSummary}
+                </p>
+              </div>
+              <div class="lg:col-span-5 p-6">
+                <div class="text-[13px] font-semibold text-navy mb-3">${p.compTableTitle}</div>
+                <table class="data-table w-full text-start border-collapse text-[13px]">
+                  <thead>
+                    <tr class="border-b border-hairline text-[12px] text-muted">
+                      <th class="py-2 pe-2 text-start">${p.colMetric}</th>
+                      <th class="py-2 px-2 text-end">${p.e1Label}</th>
+                      <th class="py-2 px-2 text-end">${p.e2Label}</th>
+                      <th class="py-2 ps-2 text-end">${p.colDelta}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-hairline tabular-nums">
+                    ${comparisonRows.map(r => `
+                      <tr>
+                        <td class="py-2.5 pe-2 font-medium text-navy">${r.label}</td>
+                        <td class="py-2.5 px-2 text-end text-muted">${r.e1.toFixed(2)}%</td>
+                        <td class="py-2.5 px-2 text-end font-semibold text-navy">${r.e2.toFixed(2)}%</td>
+                        <td class="py-2.5 ps-2 text-end text-success font-medium" dir="ltr">+${(r.e2 - r.e1).toFixed(2)} ${p.ppUnit}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="class-perf-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 id="class-perf-heading" class="font-display font-semibold text-[18px] text-navy">${p.classPerfTitle}</h2>
+                <p class="text-[12px] text-muted mt-0.5">${p.classPerfSub}</p>
+              </div>
+              <div class="inline-flex rounded-md border border-hairline bg-canvas p-0.5 self-start sm:self-auto" role="tablist" dir="ltr">
+                ${['mAP50', 'Recall', 'Precision', 'mAP50-95'].map(mKey => `
+                  <button type="button" role="tab" aria-selected="${selMetric === mKey}" data-perf-metric="${mKey}" class="px-3 py-1.5 rounded text-[12px] font-medium ${selMetric === mKey ? 'bg-surface text-navy shadow-sm' : 'text-muted hover:text-ink'}">
+                    ${mKey}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-hairline">
+              <div class="lg:col-span-7 p-6 space-y-4">
+                <div class="text-[13px] font-semibold text-navy">${p.reportedByClass} <span class="text-info" dir="ltr">${selMetric}</span> ${p.byClassSuffix}</div>
+                <div class="space-y-4">
+                  ${metricRows.map(r => {
+                    const cm = getClassMeta(r.className);
+                    return `
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[13px]">
+                          <div class="flex items-center gap-2">
+                            <span class="font-medium text-navy">${cm.label}</span>
+                            <code class="font-mono text-[12px] text-muted" dir="ltr">${r.className}</code>
+                            ${r.weak ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-warning-tint text-warning border border-warning/30">${p.weakBadge}</span>` : ''}
+                          </div>
+                          <span class="font-mono font-semibold tabular-nums ${r.weak ? 'text-warning' : 'text-navy'}">${r.value}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-canvas rounded-full overflow-hidden border border-hairline">
+                          <div class="h-full rounded-full ${r.weak ? 'bg-warning' : 'bg-info'}" style="width: ${Math.min(100, r.value)}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 p-6">
+                <div class="text-[13px] font-semibold text-navy mb-3">${p.allReportedTitle}</div>
+                <div class="max-h-[300px] overflow-y-auto">
+                  <table class="data-table w-full text-start border-collapse text-[13px]">
+                    <thead>
+                      <tr class="border-b border-hairline text-[12px] text-muted">
+                        <th class="py-2 pe-2 text-start">${p.colClass}</th>
+                        <th class="py-2 px-2 text-start">${p.colMetric}</th>
+                        <th class="py-2 ps-2 text-end">${p.colValue}</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-hairline">
+                      ${MODEL_DATA.classWiseReported.map(r => {
+                        const cm = getClassMeta(r.className);
+                        return `
+                          <tr class="${r.weak ? 'bg-warning-tint/40' : ''}">
+                            <td class="py-2 pe-2">
+                              <span class="text-navy font-medium">${cm.label}</span>
+                              <code class="font-mono text-[11px] text-muted ms-1" dir="ltr">${r.className}</code>
+                            </td>
+                            <td class="py-2 px-2 text-muted font-mono text-[12px]">${r.metric}</td>
+                            <td class="py-2 ps-2 text-end font-mono tabular-nums font-medium ${r.weak ? 'text-warning' : 'text-navy'}">${r.value}%</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="limitation-heading" class="bg-warning-tint border border-warning/35 border-s-4 border-s-warning rounded-lg p-6 space-y-4">
+            <div class="flex items-start gap-3">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-warning shrink-0 mt-0.5"></i>
+              <div class="space-y-1">
+                <h2 id="limitation-heading" class="font-display font-semibold text-[18px] text-navy">${p.weakClassTitle} <code class="font-mono text-[16px]" dir="ltr">no_goggle</code></h2>
+                <p class="text-[14px] text-ink leading-relaxed">${p.weakClassDesc}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 ps-8">
+              <div class="bg-surface border border-warning/25 rounded-md px-3.5 py-2.5">
+                <div class="text-[11px] text-muted">mAP50</div>
+                <div class="font-display font-bold text-[18px] text-warning tabular-nums">20.9%</div>
+              </div>
+              <div class="bg-surface border border-warning/25 rounded-md px-3.5 py-2.5">
+                <div class="text-[11px] text-muted">Recall</div>
+                <div class="font-display font-bold text-[18px] text-warning tabular-nums">5.93%</div>
+              </div>
+              <div class="bg-surface border border-warning/25 rounded-md px-3.5 py-2.5">
+                <div class="text-[11px] text-muted">mAP50-95</div>
+                <div class="font-display font-bold text-[18px] text-warning tabular-nums">4.91%</div>
+              </div>
+              <div class="bg-surface border border-warning/25 rounded-md px-3.5 py-2.5">
+                <div class="text-[11px] text-muted">${p.valInstances}</div>
+                <div class="font-display font-bold text-[18px] text-navy tabular-nums">82</div>
+              </div>
+            </div>
+
+            <div class="ps-8 pt-1">
+              <div class="text-[13px] font-semibold text-navy mb-1.5">${p.futureDirectionsTitle}</div>
+              <ul class="list-disc ps-5 text-[13px] text-ink space-y-1">
+                ${p.futureDirections.map(item => `<li>${item}</li>`).join('')}
+              </ul>
+            </div>
+          </section>
+
+          <section aria-labelledby="train-config-heading" class="bg-surface border border-hairline rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-hairline">
+              <h2 id="train-config-heading" class="font-display font-semibold text-[18px] text-navy">${p.trainConfigTitle}</h2>
+            </div>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-hairline text-[13px]">
+              ${p.configLabels.map(([k, val]) => `
+                <div class="px-6 py-3.5 border-b border-e border-hairline flex flex-col gap-0.5">
+                  <dt class="text-[12px] text-muted">${k}</dt>
+                  <dd class="font-mono text-[13px] text-navy font-medium">${val}</dd>
+                </div>
+              `).join('')}
+            </dl>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderExperimentComparisonSvg(rows) {
+      const W = 540, H = 260;
+      const padL = 44, padR = 16, padT = 18, padB = 34;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const groupW = chartW / rows.length;
+      const barW = 28;
+
+      const gridLines = [0, 25, 50, 75, 100].map(val => {
+        const y = padT + chartH - (val / 100) * chartH;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E1E7EA" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#687783" font-size="11" font-family="Inter, sans-serif">${val}%</text>
+        `;
+      }).join('');
+
+      const bars = rows.map((r, i) => {
+        const cx = padL + groupW * i + groupW / 2;
+        const h1 = (r.e1 / 100) * chartH;
+        const h2 = (r.e2 / 100) * chartH;
+        const y1 = padT + chartH - h1;
+        const y2 = padT + chartH - h2;
+        return `
+          <g>
+            <rect x="${cx - barW - 3}" y="${y1}" width="${barW}" height="${h1}" rx="3" fill="#8FA3B3"></rect>
+            <text x="${cx - barW / 2 - 3}" y="${y1 - 5}" text-anchor="middle" fill="#687783" font-size="10" font-family="JetBrains Mono, monospace">${r.e1.toFixed(1)}</text>
+
+            <rect x="${cx + 3}" y="${y2}" width="${barW}" height="${h2}" rx="3" fill="#172B3A"></rect>
+            <text x="${cx + barW / 2 + 3}" y="${y2 - 5}" text-anchor="middle" fill="#172B3A" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">${r.e2.toFixed(1)}</text>
+
+            <text x="${cx}" y="${H - 10}" text-anchor="middle" fill="#253746" font-size="12" font-weight="500" font-family="Inter, sans-serif">${r.short}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Experiment comparison chart">${gridLines}${bars}</svg>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 5: DETECTION HISTORY (CONNECTED TO BACKEND / HONEST EMPTY STATE)
+    // -------------------------------------------------------------------------
+    function renderHistoryScreen() {
+      const h = t().history;
+      const isLoaded = state.modelBackend.status === 'loaded';
+
+      return `
+        <div class="max-w-[1160px] mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display font-bold text-[26px] text-navy leading-tight">${h.title}</h1>
+              <p class="text-[14px] text-muted mt-1">${h.subtitle}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${isLoaded ? `
+                <button type="button" id="refresh-history-btn" class="h-9 px-3 rounded-lg border border-hairline bg-surface text-ink text-[12px] font-medium hover:bg-canvas inline-flex items-center gap-1.5">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>${h.refreshBtn}</span>
+                </button>
+                <span class="text-[12px] font-medium px-2.5 py-1 rounded border border-success/30 bg-success-tint text-success">${h.connectedBadge}</span>
+              ` : `
+                <span class="text-[12px] font-medium px-2.5 py-1 rounded border border-hairline bg-surface text-muted">${h.requiredBadge}</span>
+              `}
+            </div>
+          </div>
+
+          ${!isLoaded ? `
+            <section class="bg-surface border border-hairline rounded-lg p-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-lg bg-canvas border border-hairline flex items-center justify-center text-muted mx-auto">
+                <i data-lucide="database" class="w-6 h-6"></i>
+              </div>
+              <h2 class="font-display font-semibold text-[18px] text-navy">${h.disconnectedTitle}</h2>
+              <p class="text-[14px] text-muted max-w-lg mx-auto leading-relaxed">${h.disconnectedDesc}</p>
+              <div class="pt-2">
+                <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E]">
+                  ${h.goAnalyze}
+                </button>
+              </div>
+            </section>
+          ` : state.historyRecords.length === 0 ? `
+            <section class="bg-surface border border-hairline rounded-lg p-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-lg bg-canvas border border-hairline flex items-center justify-center text-muted mx-auto">
+                <i data-lucide="history" class="w-6 h-6"></i>
+              </div>
+              <h2 class="font-display font-semibold text-[18px] text-navy">${h.emptyConnectedTitle}</h2>
+              <p class="text-[14px] text-muted max-w-lg mx-auto leading-relaxed">${h.emptyConnectedDesc}</p>
+              <div class="pt-2">
+                <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E]">
+                  ${h.goAnalyze}
+                </button>
+              </div>
+            </section>
+          ` : `
+            <section class="bg-surface border border-hairline rounded-lg overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="data-table w-full text-start border-collapse">
+                  <thead>
+                    <tr class="border-b border-hairline bg-canvas/60 text-[12px] font-medium text-muted">
+                      <th class="py-2.5 px-4 text-start">${h.colFile}</th>
+                      <th class="py-2.5 px-4 text-start">${h.colDate}</th>
+                      <th class="py-2.5 px-4 text-start">${h.colThreshold}</th>
+                      <th class="py-2.5 px-4 text-start">${h.colSummary}</th>
+                      <th class="py-2.5 px-4 text-start">${h.colTime}</th>
+                      <th class="py-2.5 px-4 text-end">${h.colActions}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-hairline text-[13px]">
+                    ${state.historyRecords.map(rec => {
+                      const sum = rec.summary || computeSummary(rec.detections || []);
+                      return `
+                        <tr class="hover:bg-canvas/50">
+                          <td class="py-3 px-4">
+                            <div class="flex items-center gap-3">
+                              <img src="${resolveMediaUrl(rec.media?.originalUrl)}" alt="" class="w-12 h-9 object-cover rounded border border-hairline bg-viewport shrink-0" />
+                              <span class="font-mono text-[12px] text-navy font-medium" dir="ltr">${escapeHtml(rec.source?.fileName)}</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4 text-muted text-[12px]">${formatDate(rec.createdAt)}</td>
+                          <td class="py-3 px-4 font-mono tabular-nums">${Number(rec.settings?.confidenceThreshold ?? 0.25).toFixed(2)}</td>
+                          <td class="py-3 px-4">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+                              <span class="px-2 py-0.5 rounded bg-success-tint text-success tabular-nums">${t().results.ppeLabel}: ${sum.ppe}</span>
+                              <span class="px-2 py-0.5 rounded bg-warning-tint text-warning tabular-nums">${t().results.violationLabel}: ${sum.violation}</span>
+                              <span class="px-2 py-0.5 rounded bg-info-tint text-info tabular-nums">${t().results.personLabel}: ${sum.person}</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4 font-mono text-[12px] text-muted tabular-nums">${rec.model?.inferenceTimeMs ? `${rec.model.inferenceTimeMs} ms` : '—'}</td>
+                          <td class="py-3 px-4 text-end">
+                            <div class="inline-flex items-center gap-2">
+                              <button type="button" data-open-history="${rec.analysisId}" class="h-8 px-3 rounded border border-hairline bg-surface text-ink text-[12px] font-medium hover:bg-canvas">
+                                ${h.openBtn}
+                              </button>
+                              <button type="button" data-delete-history="${rec.analysisId}" class="h-8 px-2.5 rounded border border-hairline bg-surface text-danger text-[12px] font-medium hover:bg-danger-tint">
+                                ${h.deleteBtn}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 6: LIVE CAMERA MONITORING
+    // -------------------------------------------------------------------------
+    function renderLiveScreen() {
+      const l = t().live;
+      return `
+        <div class="max-w-[1040px] mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display font-bold text-[26px] text-navy leading-tight">${l.title}</h1>
+              <p class="text-[14px] text-muted mt-1">${l.subtitle}</p>
+            </div>
+            <span class="text-[12px] font-medium px-2.5 py-1 rounded border border-warning/35 bg-warning-tint text-warning">${l.badge}</span>
+          </div>
+
+          <section class="bg-surface border border-hairline rounded-lg p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-lg bg-canvas border border-hairline flex items-center justify-center text-muted mx-auto">
+              <i data-lucide="camera-off" class="w-6 h-6"></i>
+            </div>
+            <h2 class="font-display font-semibold text-[18px] text-navy">${l.heading}</h2>
+            <p class="text-[14px] text-muted max-w-xl mx-auto leading-relaxed">${l.desc}</p>
+            <div class="pt-2">
+              <button type="button" data-nav="analyze" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E]">
+                ${l.btn}
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 7: SETTINGS
+    // -------------------------------------------------------------------------
+    function renderSettingsScreen() {
+      const s = t().settings;
+      const p = state.prefs;
+      return `
+        <div class="max-w-[880px] mx-auto space-y-6">
+          <div>
+            <h1 class="font-display font-bold text-[26px] text-navy leading-tight">${s.title}</h1>
+            <p class="text-[14px] text-muted mt-1">${s.subtitle}</p>
+          </div>
+
+          <section class="bg-surface border border-hairline rounded-lg divide-y divide-hairline">
+            <div class="px-6 py-4">
+              <h2 class="font-display font-semibold text-[16px] text-navy">${s.detPrefsTitle}</h2>
+            </div>
+            <div class="p-6 space-y-5">
+              <div>
+                <div class="flex items-center justify-between text-[13px] mb-1.5">
+                  <label for="pref-threshold" class="font-medium text-ink">${s.defaultConfLabel}</label>
+                  <span id="pref-threshold-val" class="font-mono tabular-nums text-navy bg-canvas px-2 py-0.5 rounded border border-hairline">${p.defaultThreshold.toFixed(2)}</span>
+                </div>
+                <input id="pref-threshold" type="range" min="0.05" max="0.95" step="0.01" value="${p.defaultThreshold}" class="w-full max-w-md" />
+              </div>
+              <div class="space-y-2.5 text-[14px]">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="pref-boxes" type="checkbox" ${p.showBoxes ? 'checked' : ''} class="w-4 h-4 accent-navy" />
+                  <span>${s.prefBoxes}</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="pref-labels" type="checkbox" ${p.showLabels ? 'checked' : ''} class="w-4 h-4 accent-navy" />
+                  <span>${s.prefLabels}</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="pref-conf" type="checkbox" ${p.showConfidence ? 'checked' : ''} class="w-4 h-4 accent-navy" />
+                  <span>${s.prefConf}</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-surface border border-hairline rounded-lg divide-y divide-hairline">
+            <div class="px-6 py-4">
+              <h2 class="font-display font-semibold text-[16px] text-navy">${s.dispPrefsTitle}</h2>
+            </div>
+            <div class="p-6 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-[14px] font-medium text-ink">${s.tableDensityTitle}</div>
+                <div class="text-[12px] text-muted">${s.tableDensityDesc}</div>
+              </div>
+              <select id="pref-density" class="h-10 px-3 rounded-lg border border-hairline bg-surface text-[14px] text-ink">
+                <option value="comfortable" ${p.tableDensity === 'comfortable' ? 'selected' : ''}>${s.comfortable}</option>
+                <option value="compact" ${p.tableDensity === 'compact' ? 'selected' : ''}>${s.compact}</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="bg-surface border border-hairline rounded-lg divide-y divide-hairline">
+            <div class="px-6 py-4">
+              <h2 class="font-display font-semibold text-[16px] text-navy">${s.backendTitle}</h2>
+            </div>
+            <div class="p-6 space-y-4">
+              <p class="text-[13px] text-muted leading-relaxed">${s.backendDesc}</p>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input id="pref-api-url" type="url" dir="ltr" placeholder="http://127.0.0.1:8000" value="${escapeHtml(p.apiBaseUrl)}" class="flex-1 h-10 px-3.5 rounded-lg border border-hairline text-[14px] font-mono text-ink" />
+                <button type="button" id="test-api-btn" class="h-10 px-4 rounded-lg bg-navy text-white text-[14px] font-medium hover:bg-[#223B4E] shrink-0">
+                  ${s.testBtn}
+                </button>
+                <button type="button" id="clear-api-btn" class="h-10 px-4 rounded-lg border border-hairline bg-surface text-ink text-[14px] font-medium hover:bg-canvas shrink-0">
+                  ${s.clearBtn}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-surface border border-hairline rounded-lg divide-y divide-hairline">
+            <div class="px-6 py-4">
+              <h2 class="font-display font-semibold text-[16px] text-navy">${s.modelInfoTitle}</h2>
+            </div>
+            <div class="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-[13px]">
+              <div><div class="text-muted text-[12px]">${s.model}</div><div class="font-medium text-navy mt-0.5">YOLOv8n</div></div>
+              <div><div class="text-muted text-[12px]">${s.experiment}</div><div class="font-medium text-navy mt-0.5">${t().exp2Label}</div></div>
+              <div><div class="text-muted text-[12px]">${s.classes}</div><div class="font-medium text-navy mt-0.5">12</div></div>
+              <div><div class="text-muted text-[12px]">${s.dataset}</div><div class="font-medium text-navy mt-0.5">Construction-PPE</div></div>
+            </div>
+            <div class="px-6 py-3 bg-canvas/50 text-[12px] text-muted">${s.weightsNote}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. EVENT BINDING & INTERACTIONS
+    // =========================================================================
+    function bindScreenEvents() {
+      document.querySelectorAll('#main-content [data-nav]').forEach(el => {
+        el.addEventListener('click', () => navigate(el.getAttribute('data-nav')));
+      });
+
+      document.querySelectorAll('[data-open-demo]').forEach(el => {
+        el.addEventListener('click', () => launchDemoPreview(el.getAttribute('data-open-demo')));
+      });
+
+      document.querySelectorAll('[data-open-history]').forEach(el => {
+        el.addEventListener('click', () => openHistoryAnalysis(el.getAttribute('data-open-history')));
+      });
+
+      if (state.route === 'analyze') bindAnalyzeEvents();
+      if (state.route === 'results') bindResultsEvents();
+      if (state.route === 'performance') bindPerformanceEvents();
+      if (state.route === 'history') bindHistoryEvents();
+      if (state.route === 'settings') bindSettingsEvents();
+    }
+
+    function openHistoryAnalysis(analysisId) {
+      const rec = state.historyRecords.find(r => r.analysisId === analysisId);
+      if (!rec) return;
+      state.currentAnalysis = rec;
+      state.viewer = {
+        viewMode: 'annotated',
+        zoom: 1,
+        showBoxes: state.prefs.showBoxes,
+        showLabels: state.prefs.showLabels,
+        showConfidence: state.prefs.showConfidence,
+        displayThreshold: rec.settings?.confidenceThreshold ?? state.prefs.defaultThreshold,
+        groupFilter: 'all',
+        classFilter: null,
+        selectedDetectionId: null,
+        sortBy: 'confidence',
+        sortDir: 'desc'
+      };
+      navigate('results');
+    }
+
+    function launchDemoPreview(sceneKey) {
+      const sc = DEMO_SCENES[sceneKey] || DEMO_SCENES.sceneA;
+      const imgUrl = renderDemoSceneDataUrl(sceneKey);
+      state.currentAnalysis = {
+        analysisId: sc.id,
+        isDemo: true,
+        status: 'completed',
+        source: { fileName: sc.fileName, mediaType: 'image' },
+        model: { name: 'YOLOv8n', experiment: '15-epochs' },
+        settings: { confidenceThreshold: state.prefs.defaultThreshold },
+        detections: sc.detections,
+        media: { originalUrl: imgUrl, annotatedUrl: imgUrl }
+      };
+      state.viewer = {
+        viewMode: 'annotated',
+        zoom: 1,
+        showBoxes: state.prefs.showBoxes,
+        showLabels: state.prefs.showLabels,
+        showConfidence: state.prefs.showConfidence,
+        displayThreshold: state.prefs.defaultThreshold,
+        groupFilter: 'all',
+        classFilter: null,
+        selectedDetectionId: null,
+        sortBy: 'confidence',
+        sortDir: 'desc'
+      };
+      navigate('results');
+    }
+
+    function bindAnalyzeEvents() {
+      const dropzone = document.getElementById('file-dropzone');
+      const fileInput = document.getElementById('file-input');
+
+      if (dropzone && fileInput) {
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+        });
+        dropzone.addEventListener('dragover', e => {
+          e.preventDefault();
+          dropzone.classList.add('border-info', 'bg-info-tint/30');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-info', 'bg-info-tint/30');
+        });
+        dropzone.addEventListener('drop', e => {
+          e.preventDefault();
+          dropzone.classList.remove('border-info', 'bg-info-tint/30');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) handleSelectedFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) handleSelectedFile(e.target.files[0]);
+        });
+      }
+
+      const replaceBtn = document.getElementById('replace-file-btn');
+      if (replaceBtn) replaceBtn.addEventListener('click', () => fileInput.click());
+
+      const removeBtn = document.getElementById('remove-file-btn');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', () => {
+          if (state.upload.previewUrl) URL.revokeObjectURL(state.upload.previewUrl);
+          state.upload.file = null;
+          state.upload.previewUrl = null;
+          state.upload.error = null;
+          state.upload.phase = 'idle';
+          renderCurrentScreen();
+        });
+      }
+
+      const slider = document.getElementById('upload-threshold-slider');
+      const valEl = document.getElementById('upload-threshold-val');
+      if (slider && valEl) {
+        slider.addEventListener('input', e => {
+          state.upload.threshold = parseFloat(e.target.value);
+          valEl.textContent = state.upload.threshold.toFixed(2);
+        });
+      }
+
+      ['opt-boxes', 'opt-labels', 'opt-conf'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          state.upload.showBoxes = document.getElementById('opt-boxes').checked;
+          state.upload.showLabels = document.getElementById('opt-labels').checked;
+          state.upload.showConfidence = document.getElementById('opt-conf').checked;
+        });
+      });
+
+      const runBtn = document.getElementById('run-detection-btn');
+      if (runBtn) runBtn.addEventListener('click', submitImageInference);
+
+      const retryBtn = document.getElementById('retry-detection-btn');
+      if (retryBtn) retryBtn.addEventListener('click', submitImageInference);
+    }
+
+    function handleSelectedFile(file) {
+      const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      const validExt = /\.(jpe?g|png|webp)$/i.test(file.name);
+      if (!validTypes.includes(file.type) && !validExt) {
+        state.upload.file = null;
+        state.upload.previewUrl = null;
+        state.upload.error = t().analyze.unsupportedFile;
+        state.upload.phase = 'idle';
+        renderCurrentScreen();
+        return;
+      }
+      if (state.upload.previewUrl) URL.revokeObjectURL(state.upload.previewUrl);
+      state.upload.file = file;
+      state.upload.previewUrl = URL.createObjectURL(file);
+      state.upload.error = null;
+      state.upload.phase = 'idle';
+      renderCurrentScreen();
+    }
+
+    async function prepareUploadFile(file) {
+      const MAX_DIRECT_BYTES = 3.2 * 1024 * 1024;
+      if (file.size <= MAX_DIRECT_BYTES) return file;
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 1600;
+          let w = img.naturalWidth || 1280;
+          let h = img.naturalHeight || 960;
+          if (Math.max(w, h) > maxDim) {
+            const ratio = maxDim / Math.max(w, h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return resolve(file);
+              const baseName = file.name.replace(/\.[^.]+$/, '') || 'upload';
+              resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+            },
+            'image/jpeg',
+            0.88
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    async function submitImageInference() {
+      if (!state.upload.file) return;
+      const baseUrl = getEffectiveApiBase();
+
+      if (!baseUrl) {
+        state.upload.phase = 'unavailable';
+        renderCurrentScreen();
+        return;
+      }
+
+      try {
+        state.upload.phase = 'running';
+        state.upload.phaseError = null;
+        renderCurrentScreen();
+
+        const uploadFile = await prepareUploadFile(state.upload.file);
+        const formData = new FormData();
+        formData.append('file', uploadFile);
+        formData.append('confidenceThreshold', String(state.upload.threshold));
+
+        const res = await fetch(`${baseUrl}/api/detections/image`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || `Inference service responded with status ${res.status}.`);
+        }
+
+        state.modelBackend.status = 'loaded';
+        if (data.persistence) state.modelBackend.persistence = data.persistence;
+        updateModelStatusUI();
+
+        if (state.modelBackend.persistence === 'stateless') {
+          const existing = loadLocalHistory().filter(r => r.analysisId !== data.analysisId);
+          existing.unshift(data);
+          saveLocalHistory(existing);
+        }
+
+        state.currentAnalysis = data;
+        state.viewer = {
+          viewMode: 'annotated',
+          zoom: 1,
+          showBoxes: state.upload.showBoxes,
+          showLabels: state.upload.showLabels,
+          showConfidence: state.upload.showConfidence,
+          displayThreshold: state.upload.threshold,
+          groupFilter: 'all',
+          classFilter: null,
+          selectedDetectionId: null,
+          sortBy: 'confidence',
+          sortDir: 'desc'
+        };
+        state.upload.phase = 'idle';
+
+        await fetchAnalysesHistory();
+        renderSidebarNav();
+        navigate('results');
+      } catch (err) {
+        if (err.name === 'TypeError') {
+          state.upload.phase = 'unavailable';
+          state.modelBackend.status = 'unavailable';
+          updateModelStatusUI();
+        } else {
+          state.upload.phase = 'error';
+          state.upload.phaseError = err.message || 'Detection failed.';
+        }
+        renderCurrentScreen();
+      }
+    }
+
+    function updateResultsViewerInPlace() {
+      const a = state.currentAnalysis;
+      const v = state.viewer;
+      if (!a) return;
+      const filtered = getFilteredDetections();
+
+      const valLabel = document.getElementById('viewer-threshold-val');
+      if (valLabel) valLabel.textContent = v.displayThreshold.toFixed(2);
+
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (resetBtn) {
+        const showReset = v.groupFilter !== 'all' || v.classFilter || Math.abs(v.displayThreshold - a.settings.confidenceThreshold) > 0.001;
+        resetBtn.classList.toggle('hidden', !showReset);
+      }
+
+      const svgOverlay = document.getElementById('bbox-svg-overlay');
+      if (svgOverlay) {
+        svgOverlay.classList.toggle('hidden', v.viewMode === 'original' || !v.showBoxes);
+        svgOverlay.innerHTML = filtered.map(d => renderSvgBox(d, v)).join('');
+        svgOverlay.querySelectorAll('rect[data-box-id]').forEach(rect => {
+          rect.addEventListener('click', () => openDetailsDrawer(rect.getAttribute('data-box-id')));
+        });
+      }
+
+      const labelsLayer = document.getElementById('bbox-labels-layer');
+      if (labelsLayer) {
+        labelsLayer.classList.toggle('hidden', v.viewMode === 'original' || !v.showBoxes || !v.showLabels);
+        labelsLayer.innerHTML = filtered.map(d => renderHtmlBoxLabel(d, v)).join('');
+      }
+
+      const summaryPanel = document.getElementById('results-summary-panel');
+      if (summaryPanel) summaryPanel.innerHTML = renderResultsSummaryInner(filtered);
+
+      const classList = document.getElementById('results-class-list');
+      if (classList) {
+        classList.innerHTML = renderResultsClassListInner();
+        classList.querySelectorAll('[data-class-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cls = btn.getAttribute('data-class-filter');
+            state.viewer.classFilter = state.viewer.classFilter === cls ? null : cls;
+            renderCurrentScreen();
+          });
+        });
+      }
+
+      const tableSection = document.getElementById('results-table-section');
+      if (tableSection) {
+        tableSection.innerHTML = renderResultsTableInner(filtered);
+        bindResultsTableEvents();
+        populateDetectionCrops();
+      }
+
+      lucide.createIcons();
+    }
+
+    function bindResultsTableEvents() {
+      document.querySelectorAll('[data-select-detection]').forEach(el => {
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          openDetailsDrawer(el.getAttribute('data-select-detection'));
+        });
+      });
+
+      const rEmptyBtn = document.getElementById('reset-filters-empty-btn');
+      if (rEmptyBtn) {
+        rEmptyBtn.addEventListener('click', () => {
+          state.viewer.groupFilter = 'all';
+          state.viewer.classFilter = null;
+          state.viewer.displayThreshold = state.currentAnalysis.settings.confidenceThreshold;
+          renderCurrentScreen();
+        });
+      }
+
+      document.querySelectorAll('[data-sort-table]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const field = btn.getAttribute('data-sort-table');
+          if (state.viewer.sortBy === field) {
+            state.viewer.sortDir = state.viewer.sortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.viewer.sortBy = field;
+            state.viewer.sortDir = field === 'confidence' ? 'desc' : 'asc';
+          }
+          renderCurrentScreen();
+        });
+      });
+    }
+
+    function bindResultsEvents() {
+      populateDetectionCrops();
+      bindResultsTableEvents();
+
+      document.querySelectorAll('[data-view-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewer.viewMode = btn.getAttribute('data-view-mode');
+          renderCurrentScreen();
+        });
+      });
+
+      const zIn = document.getElementById('zoom-in-btn');
+      const zOut = document.getElementById('zoom-out-btn');
+      const zFit = document.getElementById('zoom-fit-btn');
+      const applyZoom = (val) => {
+        state.viewer.zoom = Math.max(0.5, Math.min(2.5, val));
+        const wrap = document.getElementById('viewer-zoom-wrapper');
+        const read = document.getElementById('zoom-readout');
+        if (wrap) wrap.style.transform = `scale(${state.viewer.zoom})`;
+        if (read) read.textContent = `${Math.round(state.viewer.zoom * 100)}%`;
+      };
+      if (zIn) zIn.addEventListener('click', () => applyZoom(state.viewer.zoom + 0.25));
+      if (zOut) zOut.addEventListener('click', () => applyZoom(state.viewer.zoom - 0.25));
+      if (zFit) zFit.addEventListener('click', () => applyZoom(1));
+
+      const fsBtn = document.getElementById('fullscreen-btn');
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          const el = document.getElementById('viewer-stage-container');
+          if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen();
+          else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        });
+      }
+
+      const exportBtn = document.getElementById('export-snapshot-btn');
+      if (exportBtn) exportBtn.addEventListener('click', exportAnnotatedSnapshot);
+
+      document.querySelectorAll('#bbox-svg-overlay rect[data-box-id]').forEach(rect => {
+        rect.addEventListener('click', () => openDetailsDrawer(rect.getAttribute('data-box-id')));
+      });
+
+      const tBoxes = document.getElementById('viewer-toggle-boxes');
+      const tLabels = document.getElementById('viewer-toggle-labels');
+      const tConf = document.getElementById('viewer-toggle-conf');
+      if (tBoxes) tBoxes.addEventListener('change', () => { state.viewer.showBoxes = tBoxes.checked; updateResultsViewerInPlace(); });
+      if (tLabels) tLabels.addEventListener('change', () => { state.viewer.showLabels = tLabels.checked; updateResultsViewerInPlace(); });
+      if (tConf) tConf.addEventListener('change', () => { state.viewer.showConfidence = tConf.checked; updateResultsViewerInPlace(); });
+
+      // Smooth slider drag without losing focus!
+      const vSlider = document.getElementById('viewer-threshold-slider');
+      if (vSlider) {
+        vSlider.addEventListener('input', e => {
+          state.viewer.displayThreshold = parseFloat(e.target.value);
+          updateResultsViewerInPlace();
+        });
+      }
+
+      document.querySelectorAll('[data-group-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewer.groupFilter = btn.getAttribute('data-group-filter');
+          state.viewer.classFilter = null;
+          renderCurrentScreen();
+        });
+      });
+
+      document.querySelectorAll('[data-class-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cls = btn.getAttribute('data-class-filter');
+          state.viewer.classFilter = state.viewer.classFilter === cls ? null : cls;
+          renderCurrentScreen();
+        });
+      });
+
+      const rBtn = document.getElementById('reset-filters-btn');
+      if (rBtn) {
+        rBtn.addEventListener('click', () => {
+          state.viewer.groupFilter = 'all';
+          state.viewer.classFilter = null;
+          state.viewer.displayThreshold = state.currentAnalysis.settings.confidenceThreshold;
+          renderCurrentScreen();
+        });
+      }
+    }
+
+    function exportAnnotatedSnapshot() {
+      if (!state.currentAnalysis) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (!img.naturalWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        if (state.viewer.viewMode === 'annotated' && state.viewer.showBoxes) {
+          getFilteredDetections().forEach(d => {
+            const cMeta = getClassMeta(d.className);
+            const gColor = GROUP_COLORS[cMeta.group].color;
+            const b = d.boundingBox;
+            const x = b.x * canvas.width;
+            const y = b.y * canvas.height;
+            const w = b.width * canvas.width;
+            const h = b.height * canvas.height;
+            ctx.strokeStyle = gColor;
+            ctx.lineWidth = Math.max(2, Math.round(canvas.width / 320));
+            ctx.strokeRect(x, y, w, h);
+
+            if (state.viewer.showLabels) {
+              const displayName = state.lang === 'ar' ? cMeta.label : d.className;
+              const label = state.viewer.showConfidence ? `${displayName} ${Math.round(d.confidence * 100)}%` : displayName;
+              const fontSize = Math.max(13, Math.round(canvas.width / 65));
+              ctx.font = `600 ${fontSize}px Cairo, JetBrains Mono, sans-serif`;
+              const tw = ctx.measureText(label).width + 12;
+              const th = fontSize + 8;
+              ctx.fillStyle = gColor;
+              ctx.fillRect(x, Math.max(0, y - th), tw, th);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillText(label, x + 6, Math.max(fontSize, y - 6));
+            }
+          });
+        }
+
+        const link = document.createElement('a');
+        link.download = `siteguard_${state.currentAnalysis.source.fileName.replace(/\.[^.]+$/, '')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(t().results.snapshotExported, 'success');
+      };
+      img.src = resolveMediaUrl(state.currentAnalysis.media.originalUrl);
+    }
+
+    function bindPerformanceEvents() {
+      document.querySelectorAll('[data-perf-metric]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.performance.selectedMetric = btn.getAttribute('data-perf-metric');
+          renderCurrentScreen();
+        });
+      });
+    }
+
+    function bindHistoryEvents() {
+      const refBtn = document.getElementById('refresh-history-btn');
+      if (refBtn) {
+        refBtn.addEventListener('click', async () => {
+          await fetchAnalysesHistory();
+          renderSidebarNav();
+          renderCurrentScreen();
+        });
+      }
+
+      document.querySelectorAll('[data-delete-history]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-delete-history');
+          if (state.modelBackend.persistence === 'stateless') {
+            const next = loadLocalHistory().filter(r => r.analysisId !== id);
+            saveLocalHistory(next);
+            state.historyRecords = next;
+            renderSidebarNav();
+            renderCurrentScreen();
+            showToast(t().history.deletedToast, 'info');
+            return;
+          }
+          const base = getEffectiveApiBase();
+          if (!base) return;
+          const res = await fetch(`${base}/api/analyses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (res.ok) {
+            await fetchAnalysesHistory();
+            renderSidebarNav();
+            renderCurrentScreen();
+            showToast(t().history.deletedToast, 'info');
+          }
+        });
+      });
+    }
+
+    function bindSettingsEvents() {
+      const s = t().settings;
+      const thSlider = document.getElementById('pref-threshold');
+      const thVal = document.getElementById('pref-threshold-val');
+      if (thSlider && thVal) {
+        thSlider.addEventListener('input', e => {
+          state.prefs.defaultThreshold = parseFloat(e.target.value);
+          state.upload.threshold = state.prefs.defaultThreshold;
+          thVal.textContent = state.prefs.defaultThreshold.toFixed(2);
+          savePrefs(state.prefs);
+        });
+      }
+
+      ['pref-boxes', 'pref-labels', 'pref-conf'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          state.prefs.showBoxes = document.getElementById('pref-boxes').checked;
+          state.prefs.showLabels = document.getElementById('pref-labels').checked;
+          state.prefs.showConfidence = document.getElementById('pref-conf').checked;
+          state.upload.showBoxes = state.prefs.showBoxes;
+          state.upload.showLabels = state.prefs.showLabels;
+          state.upload.showConfidence = state.prefs.showConfidence;
+          savePrefs(state.prefs);
+        });
+      });
+
+      const densitySel = document.getElementById('pref-density');
+      if (densitySel) {
+        densitySel.addEventListener('change', e => {
+          state.prefs.tableDensity = e.target.value;
+          document.body.classList.toggle('density-compact', state.prefs.tableDensity === 'compact');
+          savePrefs(state.prefs);
+        });
+      }
+
+      const testBtn = document.getElementById('test-api-btn');
+      const clearBtn = document.getElementById('clear-api-btn');
+      const apiInput = document.getElementById('pref-api-url');
+
+      if (testBtn && apiInput) {
+        testBtn.addEventListener('click', async () => {
+          const rawUrl = apiInput.value.trim().replace(/\/$/, '');
+          state.prefs.apiBaseUrl = rawUrl;
+          savePrefs(state.prefs);
+          const effective = getEffectiveApiBase();
+          if (!effective) {
+            showToast(s.toastInvalidUrl, 'warning');
+            return;
+          }
+          const ok = await checkModelStatus();
+          if (ok) {
+            await fetchAnalysesHistory();
+            renderSidebarNav();
+            showToast(s.toastConnected, 'success');
+          } else {
+            showToast(s.toastUnreachable, 'danger');
+          }
+        });
+      }
+
+      if (clearBtn && apiInput) {
+        clearBtn.addEventListener('click', async () => {
+          apiInput.value = '';
+          state.prefs.apiBaseUrl = '';
+          savePrefs(state.prefs);
+          await checkModelStatus();
+          await fetchAnalysesHistory();
+          renderSidebarNav();
+          showToast(s.toastCleared, 'info');
+        });
+      }
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.body.classList.toggle('density-compact', state.prefs.tableDensity === 'compact');
+
+      document.getElementById('lang-toggle-btn').addEventListener('click', toggleLanguage);
+      document.getElementById('open-sidebar-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDetailsDrawer);
+      document.getElementById('drawer-footer-close').addEventListener('click', closeDetailsDrawer);
+      document.getElementById('details-drawer-backdrop').addEventListener('click', closeDetailsDrawer);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeDetailsDrawer();
+          closeMobileSidebar();
+        }
+      });
+
+      applyLanguageAttributes();
+      navigate('overview');
+
+      // Auto-connect to the model backend when served over http(s) or configured
+      const connected = await checkModelStatus();
+      if (connected) {
+        await fetchAnalysesHistory();
+        renderSidebarNav();
+        if (state.route === 'overview' || state.route === 'history') {
+          renderCurrentScreen();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "excludeFiles": "{training_results/**,evaluation_results/**,experiment_2_weights/*.pt,public/**,YOLO (1).ipynb,*.md,app.py,start_siteguard.bat,requirements-local.txt}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
+    }
+  ]
+}
